@@ -1,0 +1,430 @@
+%%
+%% phantoms.tex
+%%
+
+
+% % % % % % % %
+%  chapter 3d %
+% % % % % % % %
+\chapter{Phantoms in $\mathbb{R}^3$}\label{chapter_phantoms3d}
+
+This chapter extends testing of the MI-RLS to three dimensional data. Two \emph{phantom} objects are studied.\footnote{A \emph{phantom}\index{phantom} is a well-defined test object.} Artificial projections are created, reconstructions are made using the DFM and MI-RLS and the results are analysed.
+
+The resolutions of the phantoms are somewhat small, $36\times 36\times 36$ and $50\times 50\times 50$, due to computer memory restrictions.\footnote{The example used in Chapter~\ref{chapter_method} had a resolution of $256\times 256$. In real world laboratory measurements of three dimensional flows, we can expect CCD resolutions of this order, and greater, but the memory requirements for the MI-RLS to effectively use all of this data are vast.} Similarly, the number of projection angles are also limited, as would be the case in gathering data from shock tunnel measurements. Limitations in visual access to the flows, as well as the length of the turn around times between successive firings of a shock tunnel, dictate that only a limited number of projections may be realistically gathered.
+
+Furthermore, the resolution of each projection was chosen to be equal to the resolution of the grid (\ie $n\times n$ projections were created of $n\times n\times n$ sized phantoms). This enables each \textbf{cell} in the grid to be sampled adequately, as well as to ensure that the total number of ray projections, $p_i$, be of the same order as the number of \textbf{cell}s, $e_j$, in order to more easily find a stable solution to the matrix equation~\ref{matrix_equation}, as mentioned in~\S\ref{M_particulars}.
+
+Although the DFM method is easily capable of working with much higher resolutions, it was felt that a direct comparison of the results from both reconstruction methods should be made on equal terms. Unfortunately, these types of resolutions do put the DFM at a disadvantage, due to the sampling requirements derived in~\cite[pg~186]{kak:slaney}. These state that in order to reliably reconstruct an $n\times n$ image at its original resolution requires that the number of projection angles be approximately equal to $n$, and that the resolution of each projection be approximately $\frac{2}{\pi}n$. So, for a single slice of a $36\times 36\times 36$ phantom, the number of projection angles ought to be $36$, each with a resolution of $23$. The need for the ratio between number of projection angles and resolution of each projection is in order to eliminate artifacts, such as aliasing, from the reconstruction process. \cite[pg~118]{toft}, however, states that these problems may be reduced by employing high quality interpolation schemes, as has been done in this project with natural neighbour interpolation.
+
+All projections in this chapter are generated through rotations about the $x$-axis or about the $y$-axis. For $x$-axis rotation, if we have a number of \textbf{ray}s perpendicular to the $xy$-plane, a rotation of $90^\circ$ puts these \textbf{ray}s perpendicular to the $zx$-plane. Figure~\ref{3dprojections} shows how this may be visualised.
+\begin{figure}[h]
+  \centering
+  \subfigure[Rotations projections about the $x$-axis.]{\resizebox{0.475\textwidth}{!}{\includegraphics{3dprojections.pdf}\label{3dprojections}}} \ \subfigure[2D slices.]{\resizebox{0.475 \textwidth}{!}{\includegraphics{3dfft.pdf}\label{3dfft}}}
+  \caption{Visualising projections and slices in $\mathbb{R}^3$.}
+\end{figure}
+When rotating about the $y$-axis, a $90^\circ$ rotation of \textbf{ray}s perpendicular to the $xy$-plane results in \textbf{ray}s perpendicular to the $yz$-plane. In this case, the DFM is actually computed for two dimensional slices which are parallel to the $yz$-plane. Figure~\ref{3dfft} gives an example of how these slices might align.
+
+
+% % % % % % % % %
+%  Shepp-Logan  %
+% % % % % % % % %
+\section{\emph{Shepp-Logan}}\index{Shepp-Logan phantom}\label{SL}
+The work by~\cite{shepp:logan} is one of the most famous pieces of work in tomography. In their paper a two dimensional phantom is described which is a model of a human head.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.666\textwidth}{!}{\includegraphics{SheppLogan2d.pdf}}
+  \caption{2D \emph{Shepp-Logan} phantom.}\label{SheppLogan2d}
+\end{figure}
+What has been employed in the current chapter is a \emph{bold} version of this phantom in $\mathbb{R}^3$, and it shall be referred to as \emph{Shepp-Logan}.\footnote{A \emph{bold} version of this phantom was originally created in order to show greater contrast between background elements and structural detail. It is created by simply adjusting the pixel values of the structural features in the original phantom such that these features are visually distinct from the background value.}
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan3d.pdf}}
+  \caption{Slices of the 3D \emph{Shepp-Logan} phantom.}\label{SheppLogan3d}
+\end{figure}
+Figure~\ref{SheppLogan2d} shows the two dimensional version of this phantom at high resolution, and Figure~\ref{SheppLogan3d} shows $36$ slices, parallel to the $yz$-plane, of the three dimensional phantom at a much lower resolution. The three dimensional \emph{Shepp-Logan} phantom is difficult to display in three dimensional perspective view, given the high density shell which obstructs view of the interior structure.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.465\textwidth}{!}{\includegraphics{SheppLogan3d3d.pdf}}
+  \caption{3D \emph{Shepp-Logan} phantom.}\label{SheppLogan3d3d}
+\end{figure}
+Figure~\ref{SheppLogan3d3d} shows an example of the perspective view of this phantom, with isosurfaces at values $1.00$ and $0.25$, and a $yz$ cut plane positioned midway along the $x$-axis.
+
+The \emph{Shepp-Logan} phantom is one of the more challenging test phantoms from the literature to reconstruct~\cite{gottlieb:gustafsson}. This is due to the high density ellipse which represents the skull and completely surrounds the rest of the structure.\label{SL_is} When projecting through the phantom this high density region can ``shield'' some of the lower density regions within the phantom. The result of this is that without good quality projection data, the reconstruction of the internal structures may be poorly resolved.
+
+Note that the three dimensional \emph{Shepp-Logan} phantom does not have all of the structural features positioned in the one plane, rather they are positioned off-axis in three dimensional space according to how they might appear in a real human head. This is why, individually, none of the slices in Figure~\ref{SheppLogan3d} show the same features as in the two dimensional phantom. Also, the fact that the resolution of the three dimensional phantom is $14\%$ that of the shown two dimensional version contributes greatly to the blurry appearance.
+
+Slices $1$--$5$ and $32$--$36$ are empty, since they corresponded to slices of the phantom which contain no structure.
+
+The resolution of the \emph{Shepp-Logan} phantom used here is $36\times 36\times 36$. The total number of \textbf{cell}s, $M$, is therefore $46,656$.
+
+Twelve artificial projections were created from the phantom, starting with a $36\times 36$ array of \textbf{ray}s perpendicular to the $xy$-plane, and each subsequent projection rotated about the $x$-axis at an interval of $15^\circ$. These projections are show in Figure~\ref{SheppLogan_projections}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.75\textwidth}{!}{\includegraphics{SheppLogan_projections.pdf}}
+  \caption{Twelve projections of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_projections}
+\end{figure}
+
+
+\subsection{Reconstructions}\label{SL_inversions}\index{Shepp-Logan phantom!reconstructions}
+In order to use the DFM to reconstruct \emph{Shepp-Logan} from its projections we must break the problem up into slices. This is done by recognising that each of the projections in Figure~\ref{SheppLogan_projections} actually consists of a series of parallel vertical projections of two dimensional slices through the phantom. Figure~\ref{3dfft} above shows the alignment of these slices, for the case where projections are rotated about the $x$-axis. So, for this series of projections, we actual compute $36$ DFM reconstructions corresponding to slices parallel to the $yz$-plane.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan_fft.pdf}\label{SheppLogan_fft}}
+  \caption{DFM reconstruction of the \emph{Shepp-Logan} phantom.}
+\end{figure}
+
+As per the DFM reconstruction methodology from \S\ref{Lenna_f_inversion}, $36$ reconstructions were made, and these are shown in Figure~\ref{SheppLogan_fft}.
+
+We can compare these reconstructed slices directly with the slices shown in Figure~\ref{SheppLogan3d}. It is apparent that the slices depict the original image. The resolution, generally, is slightly poorer than the original images, especially in the vicinity of the edges of the structural features. Slices through the midsection of the phantom, in particular, show poor definition of the exterior skull.
+
+The interior of the skull displays organic-like structure in areas which are supposed to have constant value.
+
+It is reasonable to suggest that the disrepencies are primarily due to the sub-optimal resolutions of the number of projection angles and the resolution of each projection. The low number of projection angles firstly indicates that not enough data is available to adequately resolve the different structural features.\footnote{\cite{shepp:logan} demonstrate excellent reconstruction of their two dimensional phantom with high resolution.} Secondly, the ratio between the number of projection angles and each projection resolution indicates that aliasing it possible, and indeed can be easily identified as symmetric patterns both inside and outside of the skull.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan_inv.pdf}}
+  \caption{MI-RLS reconstructions of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_inv}
+\end{figure}
+Figure~\ref{SheppLogan_inv} shows the reconstruction using the MI-RLS, having converged after $1,177$ iterations. It is displayed in the same format as for the DFM reconstruction in Figure~\ref{SheppLogan_fft}, in order to make quick comparisons. The most obvious comment is that the reconstruction is quite similar to the DFM reconstruction. The outline of the phantom is better defined than the DFM, and some of the internal structural features are also clearly visible, particularly the low density ellipsoids. However, inside the skull there seems to be a degree of random noise. Also apparent are symmetrical streaking patterns exterior to the skull, which are more characteristic of sub-optimal backprojection methods. However, in this case, they demonstrate the manner in which the ray-tracing has sampled the grid \textbf{cell}s, and hence allowing or restricting flexibility in the iterative solution based on the sampling density of each \textbf{cell}.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan_inv_s.pdf}}
+  \caption{MI-RLS$_\text{s}$ reconstructions of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_inv_s}
+\end{figure}
+Also shown here, in Figure~\ref{SheppLogan_inv_s}, is a reconstruction using MI-RLS$_\text{s}$ with the smoothing regularisation, which converged in $288$ iterations (this convergence is more rapid that the reconstruction that did not use smoothing because the addition of the smoothing regularisation puts additional constraints on the possible solution). Two comments can be made from visual comparisons between Figures~\ref{SheppLogan_inv} and~\ref{SheppLogan3d}. The introduction of smoothing has clearly blurred the entire reconstruction, in effect reducing the spacial resolution of sharp features. Also, it has eliminated the noisy deviations seen in both the DFM and MI-RLS.
+
+Once again we see, as in Chapter~\ref{chapter_method}, that the MI-RLS has produced similar qualitative results to the DFM, under the same resolution and conditions.
+
+
+\subsection{Random noise}\index{noise!Gaussian}\label{SL_noise}
+Before continuing to the analysis of these results, this section will present reconstructions of noisy projection data. That is, a random noise will be applied to the projections in Figure~\ref{SheppLogan_projections} to see what the effect is on the reconstructions using the DFM, MI-RLS, and MI-RLS$_\text{s}$.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.75\textwidth}{!}{\includegraphics{SheppLogan_projections5.pdf}}
+  \caption{Noise applied to projections of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_projections5}
+\end{figure}
+It was decided to add Gaussian white noise to each of the projections. For each pixel in each projection image the average pixel value in each projection was calculated, and this was multiplied by a random number chosen according to a zero mean Gaussian distribution with a variance\index{noise!Gaussian!variance} of $\sigma^2$~\cite{MT,boost}\label{symbol_variance}. This value was then added to the original pixel value.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan_fft5.pdf}}
+  \caption{DFM reconstructions from noisy projections of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_fft5}
+\end{figure}
+Four values of $\sigma^2$ were chosen: $0.1\%$, $1.0\%$, $2.5\%$ and $5.0\%$. This resulted in $12$ reconstructions ($4$ different error regimes and $3$ different reconstruction methods). Rather than reproduce all of the images for these reconstructions here, only the images for the case of $\sigma^2 = 5.0\%$ will be presented.
+
+For an error variance of $5\%$, the series of $12$ projections is shown in Figure~\ref{SheppLogan_projections5}. The internal structural features are barely noticeable, and most of the finer features are blended with the noise.
+
+Figures~\ref{SheppLogan_fft5},~\ref{SheppLogan_inv5} and~\ref{SheppLogan_inv_s5} show the DFM, MI-RLS, and MI-RLS$_\text{s}$ reconstructions respectively.
+
+The DFM reconstruction shows further degradation of the structural boundaries, as well as enhancement of the organic noise patterns, compared to the clean DFM reconstruction. Other than that, little can be said qualitatively.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan_inv5.pdf}}
+  \caption{MI-RLS Reconstruction from noisy projections of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_inv5}
+\end{figure}
+Compared with the results for the clean projections, it appears that the MI-RLS has fared worst of all with the introduction of noise. The outline of the skull is barely resolved, and the internal structure is mostly non-existent, having been replaced by random noise. This reconstruction actually converged after $315$ iterations, suggesting that the solution is stable. The introduction of noise has clearly had an effect, and acted almost like a regularisation in the LSQR solver, enabling it to more quickly reach a non-varying solution.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{SheppLogan_inv_s5.pdf}}
+  \caption{MI-RLS$_\text{s}$ reconstruction from noisy projections of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_inv_s5}
+\end{figure}
+It is interesting to note that with smoothing turned on, the MI-RLS$_\text{s}$ produces a result almost exactly the same as its clean counterpart. There are two differences. Firstly, the internal structure appears to have some minor error features, that is, it is not as homogeneous as the clean reconstruction. Secondly, instead of the first and last five slices being blank, it now looks as though the reconstruction has expanded the overall shape to include structure in extra slices at the beginning, and extra slices at the end. This reconstruction converged in $164$ iterations. As noted in the previous paragraph, the noise may be acting like a regularisation on the LSQR solver. Adding to this the smoothing regularisation, we have a matrix system that is strictly confined in its solution.
+
+
+\subsection{Analysis}\label{SheppLogan_error_section}
+The error measurement techniques used in \S\ref{2d_analysis} have been applied here. As in \S\ref{SL_noise}, visual comparisons are only made for the reconstructions from the clean projections and from the $\sigma^2=5.0\%$ projections, in order to reduce duplication. Discussion of the $L_2$ errors, however, will include detail about the $\sigma^2=0.1\%$, $\sigma^2=1.0\%$ and $\sigma^2=2.5\%$ noisy projections.
+
+\subsubsection{Difference measures}\label{SL_sdm}
+The difference images for each of the reconstructions of the clean projections are shown in Figure~\ref{SL_diff}.
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM]{\resizebox{0.32\textwidth}{!}{\includegraphics{SheppLogan_fft_diff.pdf}}\label{SheppLogan_fft_diff}} \ \subfigure[MI-RLS]{\resizebox{0.32\textwidth}{!}{\includegraphics{SheppLogan_inv_diff.pdf}}\label{SheppLogan_inv_diff}} \ \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.32\textwidth}{!}{\includegraphics{SheppLogan_invs_diff.pdf}}\label{SheppLogan_invs_diff}}
+  \caption{Difference images for reconstructions of the \emph{Shepp-Logan} phantom.}\label{SL_diff}
+\end{figure}
+In each image it can be seen that largest errors lie on or outside of the skull. However, visually comparing each image to the other is not valid, since the data range of the error in each image is scaled to consume the entire dynamic range ($0$ to $255$) of the image colours. This means that what appears to be a large error in one reconstruction, could be a relatively low error if compared to real values with another reconstruction. We can, however, use these images to identify which features are well constructed and which are missing, amongst the different reconstruction techniques.
+
+It would seem that the largest error on the DFM is the resolution of the skull shell, Figure~\ref{SheppLogan_fft_diff}. This corresponds well with what was seen in the two dimensional case of \emph{Lenna} in \S\ref{Lenna_difference}. That is, the DFM does have difficulty in resolving sharp discontinuities, particularly when the discontinuity is large with respect neighbouring values. Inside the head, the errors are comparatively smaller, showing patterns that are typical in DFM reconstructions with poor angular sampling~\cite{toft}. Similar patterns can be seen in the regions exterior to the head. Interestingly, slices $6$--$8$ and $29$--$31$ have relatively small errors when compared with the other slices. It should be noted that these slices contain little internal structure in the head, and hence present a simpler object for the DFM to reconstruct.
+
+Figure~\ref{SheppLogan_inv_diff}, the difference image of the MI-RLS, appears to contain more errors than the DFM difference image. Again, take note that the relative scales between these images may be different, so care must be taken when making quantitative comparisons based on the appearance.
+
+Several of the slices from the MI-RLS display streaking behaviour, particularly outside the head region. Counting the number of these streaks shows that they correspond with the number of projections, that is, $12$. These artifacts are not uncommon in reconstructions with poor angular sampling, regardless of the reconstruction method~\cite{toft}.
+
+In most of the slices, the skull seems to have little or no relative error associated with it, with notable exceptions in slices $6$--$8$ and $29$--$31$. This is the opposite of how the DFM resolved these slices. All of the slices display relatively small errors in the interior of the skull, and these errors are mostly random in nature.
+
+The third image, Figure~\ref{SheppLogan_invs_diff}, is the difference images of the MI-RLS$_\text{s}$. This image shows little random error. Most of the error features are around regions of sharp discontinuity, which have necessarily been smeared by the smoothing regularisation. Again, the error in slices $6$--$8$ and $29$--$31$ appear different to the other slices. In these slices it is clear that the MI-RLS$_\text{s}$ has over-compensated for the shielding effect of the skull, and created a large skull region.
+
+Now we look at the difference images for the reconstructions of the noisy projections with a $5.0\%$ variance.
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM]{\resizebox{0.32\textwidth}{!}{\includegraphics{SheppLogan_fft_diff5.pdf}}\label{SheppLogan_fft_diff5}} \ \subfigure[MI-RLS]{\resizebox{0.32\textwidth}{!}{\includegraphics{SheppLogan_inv_diff5.pdf}}\label{SheppLogan_inv_diff5}} \ \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.32\textwidth}{!}{\includegraphics{SheppLogan_invs_diff5.pdf}}\label{SheppLogan_invs_diff5}}
+  \caption{Difference images for reconstructions of the noisy \emph{Shepp-Logan} phantom.}\label{SL_diff5}
+\end{figure}
+These are shown in Figure~\ref{SL_diff5}. The images themselves are interesting in that they appear to show fewer errors than the difference images in Figure~\ref{SL_diff}. Again, take care to note that direct comparisons are not possible due to the differences being scaled to the dynamic range of the greyscale image.
+
+The DFM and MI-RLS$_\text{s}$ difference images show little change upon the introduction of random noise. Figure~\ref{SheppLogan_fft_diff5} does display more error inside the head, and the overall errors are more random in nature, a consequence of noise being introduced to the projection data. The only visible difference between Figures~\ref{SheppLogan_invs_diff5} and~\ref{SheppLogan_invs_diff} are around the slices $4$--$8$ and $29$--$33$. It appears as though $yz$-smearing has been reduced in favour of smearing in the $x$-direction.
+
+The most interesting of these three difference images is Figure~\ref{SheppLogan_inv_diff5}. The error appears to be totally random, with few exceptions. By introducing noise to the projections, the MI-RLS has absorbed those random errors into the LSQR solver, and propagated them through to the solution, whereas the DFM and MI-RLS$_\text{s}$ have been able to compensate for the noise.
+
+We can plot the effect of the introduction of noise, on each of the three reconstruction methods used here, by looking at the $L_2$ measure.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{SheppLogan_L2.pdf}}
+  \caption{The variation of $L_2$ with the introduction of noise.}\label{SheppLogan_L2}
+\end{figure}
+Figure~\ref{SheppLogan_L2} shows that the DFM and MI-RLS$_\text{s}$ vary slightly with the introduction of noise, however the error in the MI-RLS increases dramatically. The fact that the MI-RLS$_\text{s}$ does not noticeably vary at all indicates that the technique is robust against the impact of noisy data due to the smoothing regularisation which restricts the order of variation between \textbf{neighbour}ing \textbf{cell}s.
+
+What is striking is that each application of the MI-RLS technique improves its $L_2$ measure upon the introduction of small amounts of noise. This has already been explained in \S\ref{SL_noise}, that is, the noise has acted as a regularisation and can help to constrain the solution.
+
+
+\subsubsection{Diagonal slice}
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{SheppLogan_cut.pdf}}
+  \caption{Diagonal slices through reconstructions of the \emph{Shepp-Logan} phantom.}\label{SheppLogan_cut}
+\end{figure}
+A diagonal slice of each reconstruction was taken, starting at the \textbf{cell} $x=y=z=1$ and finishing at $x=y=z=36$. For reconstructions from the clean projections, the diagonal slice is shown in Figure~\ref{SheppLogan_cut}. The DFM is clearly the least effective at reconstructing the phantom. Both matrix reconstructions have produced relatively similar results, although the MI-RLS$_\text{s}$ has clearly smoothed the sharp features. The MI-RLS and MI-RLS$_\text{s}$ have both resolved the skull, although both have positioned it closer to the centre of the cut.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{SheppLogan_5cut.pdf}}
+  \caption{Diagonal slices through reconstructions of noisy projections.}\label{SheppLogan_5cut}
+\end{figure}
+The same slices through reconstructions of the noisy projections are shown in Figure~\ref{SheppLogan_5cut}. Much more noise appears on these cuts. In particular, the MI-RLS reconstruction has no resemblance to the original phantom. The DFM fares better, although its reconstruction also shows large deviations from the original phantom. By far the best fit is from the MI-RLS$_\text{s}$, which has changed little with the introduction of noise.
+
+All three slices reflect what was previously discussed in~\S\ref{SL_inversions}---~\S\ref{SL_sdm}.
+
+
+\subsection{Remarks}
+The \emph{Shepp-Logan} phantom is not the easiest object to reconstruct, particularly with such low resolutions with few angular projections. Under such harsh restrictions in resolution it is clear that the MI-RLS generates superior results to the DFM. Also, as the projection data become increasingly noisy, the smoothing regularisation ensures than meaningful results are maintained with the MI-RLS$_\text{s}$.
+
+
+% % % % % % %
+%  Stark_36 %
+% % % % % % %
+\section{\emph{Stark$_{36}$}}\index{Stark phantom}
+The second phantom presented here is based on the one described by~\cite{stark:woods:paul:hingorani} shown in Figure~\ref{Stark2d}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.666\textwidth}{!}{\includegraphics{Stark2d.pdf}}
+  \caption{2D \emph{Stark} phantom.}\label{Stark2d}
+\end{figure}
+It consists of a series of circles, and a triangle. The triangle was originally included to act as calibration, since some reconstruction techniques accurately resolve the structure of an object, but introduce a systematic error. This phantom's three dimensional counterpart is easily generated, by using spheres instead of circles, and a tetrahedron in place of the triangle. For this study, two sizes of this phantom were generated. Firstly, a $36\times 36\times 36$ phantom, \emph{Stark$_{36}$}, which has been used to perform the same types of reconstructions and analysis that have been done on the \emph{Shepp-Logan} phantom in \S\ref{SL}. Secondly, a $50\times 50\times 50$ phantom, \emph{Stark$_{50}$}, for which a MI-RLS reconstruction has been performed using the Australian Partnership for Advanced Computing's (APAC) supercomputer \emph{SC} (see Appendix~\ref{computing_details}).
+
+Unlike the \emph{Shepp-Logan} phantom, the three dimensional \emph{Stark} phantom is able to be viewed easily in perspective view. \index{perspective views}Where appropriate, three dimensional perspective views show iso-surfaces with values corresponding to the surfaces of the original spheres. On these iso-surfaces are also contour lines lying on a plane in the middle of the phantom which is parallel to the $zx$-plane, in order to better visualise the positions of the spheres. All perspective images are shown with the same colour scale, with smaller values being represented by dark blue. As values increase, the displayed colour moves through pale blue, green, yellow, orange and highest values appearing as dark red.
+
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{Stark3d_perspective.pdf}}
+  \caption{The 3D \emph{Stark$_{36}$} phantom.}\label{S36_perspective}
+\end{figure}
+\index{Stark phantom!Stark$_{36}$}Figure~\ref{S36_perspective} displays the \emph{Stark$_{36}$} phantom in perspective view, and Figure~\ref{S36_slices} displays it in slice view.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.475\textwidth}{!}{\includegraphics{Stark3d_slices.pdf}}
+  \caption{$xz$-slices of the 3D \emph{Stark$_{36}$} phantom.}\label{S36_slices}
+\end{figure}
+Notice, particularly in Figure~\ref{S36_perspective}, that the spheres appear jagged. This is nothing more than an indication of the coarseness of the grid. There was no interpolation to give intermediate values to \textbf{node}s close to the surfaces of the spheres (this is sometimes done automatically by a visualisation package, but not in this case).
+
+The tetrahedron is positioned in front of the $zx$-plane, in the $-y$ direction.
+
+The slices of this phantom have been taken parallel to the $zx$-plane, whereas slices of the \emph{Shepp-Logan} phantom were taken parallel to the $yz$-plane. This different slice direction has been employed since the \emph{Shepp-Logan} projections were rotated about the $x$-axis, but projections of the \emph{Stark$_{36}$} phantom are rotated about the $y$-axis. For the purpose of testing the different techniques, the choice of axis of rotation is inconsequential. A different axis was chosen simply to test the computer code's capacity to deal with projections about different axes.
+
+One consequence of using a grid of this resolution is that the \emph{Stark$_{36}$} phantom appears to have lost the structure of the smallest sphere (it is barely visible as a thin line in Figure~\ref{S36_perspective}). Therefore, when observing the various reconstructions in~\S\ref{Stark_recons_sect}, we should only identify four spheres, rather than five.
+
+Projections of the \emph{Stark$_{36}$} phantom were created, as per the method for the \emph{Shepp-Logan} phantom is \S\ref{SL} (noting the difference in rotation axis described above). These projections are shown in Figure~\ref{Stark_projections}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.75\textwidth}{!}{\includegraphics{Stark_projections.pdf}}
+  \caption{Twelve projections of the \emph{Stark$_{36}$} phantom.}\label{Stark_projections}
+\end{figure}
+
+
+\subsection{Reconstructions}\label{Stark_recons_sect}\index{Stark phantom!Stark$_{36}$!reconstructions}
+By using perspective views of the reconstructions we are able to see how well the spheres and tetrahedron have been constructed. The three reconstructions are shown in Figure~\ref{S_i}. The DFM, in Figure~\ref{Stark_fft}, has done a poor job of reconstructing the spheres, with only two being identifiable, and these are deformed (a third sphere is barely distinguishable). Also, the tetrahedron has been been not resolved at all. The isolated element at the top left of the image is actually in the vicinity of plane parallel to the $zx$-axis positioned midway along the $y$-axis, rather than further out of the page.
+
+Figure~\ref{Stark_inv} shows the reconstruction using the MI-RLS, which is the best reconstruction of all three techniques. Four spheres can be identified, each of which is approximately as round as in the original phantom. The two smallest spheres appear slightly smaller than in the original phantom. Reconstruction of the tetrahedron is poor, looking more like a ellipsoid and having a lower value, but it has been resolved better than in the other two reconstructions. The MI-RLS converged to its solution in $847$ iterations.
+
+The MI-RLS$_\text{s}$ reconstruction has produced the most visually appealing image, having smoothed out the jagged edges. The spheres appear more like spheres than the original phantom, though it has been noted that the original phantom did not interpolate values at \textbf{node}s close to the sphere boundaries. Compared with the MI-RLS reconstruction, the spheres here appear slightly deformed. Only three spheres can be identified, suggesting that the smallest has been absorbed into the second smallest sphere by the smoothing process. As for the tetrahedron, it has been resolved, although it has also been smoothed and its amplitude is lower than that reconstructed by the MI-RLS. This solution converged after $402$ iterations.
+\begin{figure}[H]
+  \centering
+  \subfigure[DFM]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_fft.pdf}}\label{Stark_fft}} \\
+  \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_inv.pdf}}\label{Stark_inv}} \ \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_inv_s.pdf}}\label{Stark_inv_s}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{Stark_legend_c.pdf}}}
+  \caption{Reconstructions of the \emph{Stark$_{36}$} phantom.}\label{S_i}
+\end{figure}
+
+
+\subsection{Random noise}
+Figure~\ref{Stark_projections5} shows the projections of \emph{Stark$_{36}$} with a random noise of $5.0\%$ variance applied across the image, as per the process described in \S\ref{SL_noise}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.75\textwidth}{!}{\includegraphics{Stark_projections5.pdf}}
+  \caption{Projections of the \emph{Stark$_{36}$} phantom with $5.0\%$ random noise.}\label{Stark_projections5}
+\end{figure}
+The reconstructions for this set of noisy projections are in Figure~\ref{Stark_reconstructions5}. Both the DFM and MI-RLS reconstructions have large amounts of random noise, although the general outlines of the spheres appear the same as their counterparts in Figure~\ref{S_i}, if somewhat hidden due to the visualisation.
+
+Even though there are large amounts of noise, the tetrahedron appears to have been resolved well in the MI-RLS reconstruction in Figure~\ref{Stark_inv5}, even comparable with Figure~\ref{Stark_inv}. The outline of the $36\times 36\times 36$ grid containing the phantom is evident, as noise permeates all parts of the reconstruction up to the boundaries of the grid. This solution converged in $314$ iterations.
+
+There appears to be little change in the MI-RLS$_\text{s}$ reconstruction after noise was added to the projections. The shape of the spheres have some slight modulations, but they are still smooth and of the same size. The tetrahedron, however, does not seem to have been resolved at all. This is interesting given that it has been resolved by the MI-RLS applied to the same set of projections, and previously resolved by the MI-RLS$_\text{s}$ in Figure~\ref{Stark_inv_s}. The LSQR matrix solver converged after $163$ iterations.
+
+\begin{figure}[H]
+  \centering
+  \subfigure[DFM]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_fft5.pdf}}\label{Stark_fft5}} \\
+  \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_inv5.pdf}}\label{Stark_inv5}} \ \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.475\textwidth}{!}{\includegraphics[scale=0.08]{Stark_inv_s5.pdf}}\label{Stark_inv_s5}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{Stark_legend_c.pdf}}}
+  \caption{Reconstructions of \emph{Stark$_{36}$} from noisy projections.}\label{Stark_reconstructions5}
+\end{figure}
+
+
+\subsection{Analysis}\label{Stark_analysis_s}
+Upon looking at the difference images for all reconstructions (from projections of the original phantom, as well as the noisy projections) in Figures~\ref{Stark_diff_fft} and~\ref{Stark_diff}, we see that all of the reconstructions have some difficulty in resolving the tetrahedron, the small innermost sphere and the exterior boundary of each sphere.
+\begin{figure}[h]
+  \centering
+  \subfigure[clean]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_fft_diff.pdf}}\label{Stark_fft_diff}} \ \subfigure[$5.0\%$ variance]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_fft_diff5.pdf}}\label{Stark_fft_diff5}} \\
+  \caption{Difference images for DFM reconstructions of the \emph{Stark$_{36}$} phantom.}\label{Stark_diff_fft}
+\end{figure}
+The DFM reconstruction of the original phantom, in Figure~\ref{Stark_fft_diff}, clearly shows evidence of mirroring or echoing. That is, features appearing mirrored across the horizontal and vertical centre lines. Mirroring is easier to identify in this reconstruction, as opposed to the DFM reconstruction of the \emph{Shepp-Logan} phantom. This is due to there being objects with relatively high values positioned away from the centre lines (\ie the smallest inner sphere and the tetrahedron). Once noise is introduced to the projections, the mirroring is no longer clearly evident since a large amount of noise has been passed through to the reconstruction, Figure~\ref{Stark_fft_diff5}.
+
+\begin{figure}[H]
+  \centering
+  \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_inv_diff.pdf}}\label{Stark_inv_diff}} \ \subfigure[MI-RLS from $5\%$ variance]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_inv_diff5.pdf}}\label{Stark_inv_diff5}} \\
+  \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_invs_diff.pdf}}\label{Stark_invs_diff}} \ \subfigure[MI-RLS$_\text{s}$ from $5\%$ variance]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark_invs_diff5.pdf}}\label{Stark_invs_diff5}}
+  \caption{Difference images for reconstructions of the \emph{Stark$_{36}$} phantom.}\label{Stark_diff}
+\end{figure}
+As with the \emph{Shepp-Logan} phantom, the MI-RLS reconstruction in Figure~\ref{Stark_inv_diff} has performed well, with most of the broad error occurring outside of the structure of the spheres. The presence of the tetrahedron has introduced some interesting artifacts visible in slices $6$--$8$. It is likely that the relatively large value inside the tetrahedron, as well as the small number of projections, has caused the MI-RLS to smear the reconstruction of the tetrahedron along the angles of projection relative to the position of the tetrahedron. This streaking was not evident on the perspective view in Figure~\ref{Stark_inv}. This suggests that it is a small error that has shown up on this difference image, again recall that the difference values have been scaled to fill the dynamic range of the image.
+
+Figure~\ref{Stark_inv_diff5} shows how the introduction of noise causes the MI-RLS to generate large amounts of random noise in the reconstruction.
+
+With smoothing turned on, the most prominent error features of the MI-RLS$_\text{s}$ is poor resolution of the tetrahedron and of the sphere boundaries, see Figure~\ref{Stark_invs_diff}. As with the \emph{Shepp-Logan} phantom, the MI-RLS$_\text{s}$ reconstruction seems to have actually improved with the introduction of noise, as shown in Figure~\ref{Stark_invs_diff5}. This is especially evident in the slices where the spherical structures have the smallest overall diameter. This phenomena is discussed for the \emph{Shepp-Logan} phantom in \S\ref{SL_sdm}.
+
+Figure~\ref{Stark_L2} shows how the $L_2$ measure varies with error in the projection, for reconstructions of the \emph{Stark} phantom.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Stark_L2.pdf}}
+  \caption{The variation of $L_2$ with the introduction of noise.}\label{Stark_L2}
+\end{figure}
+The $L_2$ trends follow the same pattern for each reconstruction technique as was discovered with the \emph{Shepp-Logan} phantom. Also, both matrix inversion regimes again seem to benefit more from the introduction of small amounts of noise.
+
+It is interesting to see that with small amounts of noise, the MI-RLS and MI-RLS$_\text{s}$ generate similar $L_2$ measures. The \emph{Shepp-Logan} phantom was reconstructed better without smoothing until the variance went beyond $\sigma^2 \approx 0.5\%$.
+
+Overall, the $L_2$ measures for reconstructions of \emph{Stark$_{36}$} can generally be described as having half the values as those for \emph{Shepp-Logan}. This is no doubt due to the fact that \emph{Stark} is a simpler phantom and it does not suffer the problems of reconstructions of \emph{Shepp-Logan}, which are caused by the shielding by the skull.
+
+When we look at diagonal cuts, again starting at $x=y=z=1$ and finishing at $x=y=z=36$, we can clearly see how much easier this phantom is to reconstruct than \emph{Shepp-Logan}.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Stark_cut.pdf}}
+  \caption{Diagonal slices through reconstructions of the \emph{Stark$_{36}$} phantom.}\label{Stark_cut}
+\end{figure}
+Figure~\ref{Stark_cut} shows that each reconstruction method has been successful at resolving the spherical structures. The MI-RLS has identified the peak of the tetrahedron most successfully, localising it in space and identifying the value at approximately one half of its original value. Both the DFM and MI-RLS$_\text{s}$ have severely dampened this peak to a much lower value (the DFM has barely resolved the feature at all). The MI-RLS$_\text{s}$ has also broadened the peak, as per its smoothing properties.
+
+With the introduction of noise it is interesting to see that resolution of the peak of the tetrahedron has hardly changed, see Figure~\ref{Stark_5cut}, even though the perspective views in Figure~\ref{S_i} suggest otherwise (particularly for the MI-RLS$_\text{s}$).
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Stark_5cut.pdf}}
+  \caption{Diagonal slices through reconstructions of noisy projections.}\label{Stark_5cut}
+\end{figure}
+The amplitude of the peak, in the MI-RLS reconstruction, has increased in value, making it a better fit with the original. It is possible that the introduction of noise in the projections has helped isolate this structure from the rest of the phantom due to its value being considerably larger than the other structural features.
+
+Both the DFM and MI-RLS techniques display random errors in their cuts; errors which almost appear oscillatory in nature.
+
+The cut through the MI-RLS$_\text{s}$ reconstruction shows that the only significant change is a slight improvement in the localisation of the tetrahedron.
+
+
+% % % % % % %
+%  Stark_50 %
+% % % % % % %
+\section{\emph{Stark$_{50}$}}\label{Stark50sect}\index{Stark phantom!Stark$_{50}$}
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{Stark503d_perspective.pdf}}
+  \caption{The 3D \emph{Stark$_{50}$} phantom.}\label{S50_perspective}
+\end{figure}
+The larger version of the \emph{Stark} phantom is shown in Figure~\ref{S50_perspective}, with slices shown in Figure~\ref{S50_slices}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.475\textwidth}{!}{\includegraphics{Stark503d_slices.pdf}}
+  \caption{$yz$-slices of the 3D \emph{Stark$_{50}$} phantom.}\label{S50_slices}
+\end{figure}
+It shall be denoted by \emph{Stark$_{50}$}, where the subscript $50$ denotes that the grid resolution is $50\times50\times50$.
+
+This higher grid resolution offers a considerable improvement over the \emph{Stark$_{36}$} phantom. In particular, the spheres are better defined; they are not as jagged, and each of the five spheres is clearly distinguishable (as opposed to only the largest four with the \emph{Stark$_{36}$} phantom).
+
+Projections were generated at $5^\circ$ intervals, rotated about the $x$-axis (it will be recalled that \emph{Stark$_{36}$} projections were rotated about the $y$-axis). This amounts to $36$ projections in total, more than was used for the \emph{Shepp-Logan} and \emph{Stark$_{36}$} phantoms, for which only $12$ projections were generated. The series of projections for \emph{Stark$_{50}$} is displayed in Figure~\ref{Stark50_projections}.
+\begin{figure}[H]
+  \centering
+  \resizebox{0.75\textwidth}{!}{\includegraphics{Stark50_projections.pdf}}
+  \caption{Thirty six projections of the \emph{Stark$_{50}$} phantom.}\label{Stark50_projections}
+\end{figure}
+
+
+\subsection{Reconstructions}\index{Stark phantom!Stark$_{50}$!reconstructions}
+Only two reconstructions were made for this phantom, due to limited time being available on APAC's \emph{SC} supercomputer. The DFM and MI-RLS reconstructions are shown in Figures~\ref{Stark50_fft} and~\ref{Stark50_inv} respectively.
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark50_fft.pdf}}\label{Stark50_fft}} \ \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark50_inv.pdf}}\label{Stark50_inv}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{Stark_legend_c.pdf}}}
+  \caption{Reconstructions of the \emph{Stark$_{50}$} phantom.}
+\end{figure}
+It is evident that an increase in resolution and the number of projections has resulted in better reconstructions, for both techniques. Both reconstructions resolve four of the five spheres, as well as the tetrahedron.
+
+The DFM has better resolved the spheres in \emph{Stark$_{50}$} than for \emph{Stark$_{36}$}, although the outermost sphere is still severely deformed. The tetrahedron is not well resolved, but at least has been identified.
+
+Reconstruction using the MI-RLS has produced a good image, after completing $1,000$ iterations of the LSQR solver.\footnote{A $1,000$ iteration limit was placed on this problem given the limit timed available on the computing resources.} Although the LSQR routine had not indicated a converged solution at this point, Figure~\ref{Stark50_conv} shows that the residual has dropped over four orders of magnitude, as has clearly begun to asymptote.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Stark50_convergence.pdf}}
+  \caption{$\left\| A \mathbf{c} - \mathbf{b} \right\|$ demonstrating convergence of the solution for \emph{Stark$_{50}$}.}\label{Stark50_conv}
+\end{figure}
+
+The spheres are well resolved, although the third largest sphere does appear slightly deformed. The shape and position of the tetrahedron are also well resolved, however it is slightly smoothed, thus rather than being a sharp object, it seems to have a lower density towards the exterior of the shape and the highest density in the middle.
+
+
+\subsection{Analysis}
+When we look at the difference images in Figure~\ref{Stark50_diff}, we see the same types of error features as described in \S\ref{Stark_analysis_s}.
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark50_fft_diff.pdf}}\label{Stark50_fft_diff}} \ \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{Stark50_inv_diff.pdf}}\label{Stark50_inv_diff}}
+  \caption{Difference images for reconstructions of the \emph{Stark$_{50}$} phantom.}\label{Stark50_diff}
+\end{figure}
+There are a few difference worth noting, however. The difference image for the DFM in Figure~\ref{Stark50_fft_diff}, does not display mirroring as prominently as for the \emph{Stark$_{36}$} counterpart in Figure~\ref{Stark_fft_diff}. Clearly, an increase in the number of projection angles has improved overall resolution, allowing structural features to be better localised, rather than the effect of the Fourier transforms allowing localised features to be mirrored. It is worth noting here that the slice direction also draws out different features, so one needs to bare this in mind when comparing the difference images between \emph{Stark$_{50}$} and \emph{Stark$_{36}$}.
+
+The difference image for the MI-RLS reconstruction, Figure~\ref{Stark50_inv_diff}, shows that the smallest spheres have been excellently resolved.
+
+Both the DFM and MI-RLS still show relatively large errors in the resolution of the tetrahedron.
+
+Overall, the $L_2$ measures also demonstrate that the reconstructions here have fared better than the lower resolution phantom. The following table quantifies this improvement (the values shown for the \emph{Stark$_{36}$} reconstructions relate to using clean projections):
+\begin{center}
+  \begin{tabular}{| l | c | c |} \hline
+    inversion         & $L_2\left( \text{\emph{Stark$_{36}$}}\right)$ & $L_2\left( \text{\emph{Stark$_{50}$}}\right)$ \\ \hline\hline
+    DFM               & $0.21$ & $0.19$ \\ \hline
+    MI-RLS            & $0.23$ & $0.17$ \\ \hline
+    MI-RLS$_\text{s}$ & $0.25$ &  ---   \\ \hline
+  \end{tabular}
+\end{center}
+
+By looking at a diagonal cut through \emph{Stark$_{50}$}, shown in Figure~\ref{Stark50_cut}, we see exactly how much improvement has been made.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Stark50_cut.pdf}}
+  \caption{Diagonal slices through reconstructions of the \emph{Stark$_{50}$} phantom.}\label{Stark50_cut}
+\end{figure}
+The DFM and MI-RLS have both reproduced larger amplitudes for the peak of the tetrahedron, with the peak in the MI-RLS cut being some $80\%$ of the height of the original phantom. Both cuts demonstrate closer fits to the original phantom than the cuts of \emph{Stark$_{36}$} in Figure~\ref{Stark_cut}.
+
+
+\subsection{Remarks}
+It has been shown here that an increase in the resolution of the grid and of the number of projections allows for better reconstructions of the \emph{Stark} phantom. The MI-RLS technique, in particular, is better able to resolve the tetrahedron to a level far beyond the capabilities of the DFM.
+
+
+\section{Summary comments}
+By applying the DFM and MI-RLS techniques to the same set of projections of well know phantoms, it has been demonstrated that the MI-RLS offers reconstructions of comparable quality in three dimensions. However, when using data containing significant amounts of noise, the MI-RLS reconstruction quality decreases dramatically. By employing the use of the smoothing regularisation, with MI-RLS$_\text{s}$, we are able to produce results which are more accurate and visually identifiable than the results from the DFM.
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

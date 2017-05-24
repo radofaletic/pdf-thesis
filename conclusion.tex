@@ -1,0 +1,32 @@
+%%
+%% Template conclusion.tex
+%%
+
+\chapter{Conclusion}\label{chapter_conclusion}
+
+This thesis has presented a tomographic inversion method, MI-RLS, that is capable of reconstructions previously not possible using the Direct Fourier Method. Chapters~\ref{chapter_method} and~\ref{chapter_phantoms3d} have shown how this technique is superior to the DFM in many ways. Not only did the reconstructions display better visual features than for the DFM, but quantitative comparison with the original phantoms were also better.
+
+Upon stress testing with the introduction of noise to projections of the phantoms, in Chapter~\ref{chapter_phantoms3d}, it was shown that with the smoothing regularisation the MI-RLS$_\text{s}$ suppresses the errors due to the noise, and maintains the effectiveness of the reconstruction technique. Without smoothing, however, the MI-RLS propagates the noise through to the final reconstructions in a non-linear manner, increasing according to the amount of noise present in the projections, meaning that without smoothing the MI-RLS cannot be relied upon to work with noisy data.
+
+In Chapter~\ref{chapter_experimental}, the MI-RLS was applied to two sets of experimental measurements from shock tunnels. Although the resolution of the phase data needed to be reduced in order to use the MI-RLS with the available computing resources, it was clearly demonstrated that the flow features of both experiments were generally well resolved when compared with the DFM reconstructions. In particular, the density of the flow around the body of the test objects has been resolved in three dimensions for the first time.
+
+Shock layer interfaces have also been well resolved by the MI-RLS, offering comparable results to the DFM, which is able to utilise much higher resolution data.
+
+The MI-RLS reconstruction for the flow over the \emph{hyperboloid} model in \S\ref{hyperboloid_sect}, however, showed that the technique contains a significant deficiency which emerges in unfavourable situations. This deficiency can be somewhat suppressed by using the smoothing regularisation. In such situations it is highly recommended to use the MI-RLS$_\text{s}$ in tandem with the DFM or other robust reconstruction techniques.
+
+The MI-RLS computer programme was written from scratch by the author, exclusively for this project. One recommendation for future enhancement, therefore, is to convert all of the geometric structures and functions to use OpenGL counterparts~\cite{opengl}, rather than the author's own routines. OpenGL is a well documented and tested graphics library for working with graphical constructs. Originally designed for visualisation purposes, it has recently been used for scientific calculations where datasets posses geometric-like properties. Converting the current MI-RLS routines into equivalent OpenGL will enable faster processing times, lower memory overheads and better numerical accuracy. Care should be taken of the capability of different OpenGL implementations to perform double precision calculations.
+
+To enable high resolution reconstructions with the MI-RLS it will be necessary to redesign portions of the code for use with the Message Passing Interface~\cite{mpi}, so that it might be effectively utilised on a supercomputer.
+
+In this thesis, application of the MI-RLS has utilised rectangular grid structures. Further work utilising non-rectangular structured grids will, potentially, allow better resolution of shock features. This can be done by creating grids that have a high density of grids cells close to where the shock interface is expected to be, and a lower density of cells in the freestream regions, much like would be done for CFD calculations. Further to this is the possibility of using unstructured grids.
+
+One benefit of using such grid structures will be in the cases where CFD calculations are performed. The grid used in the CFD calculation could then be reused for the MI-RLS tomographic reconstruction. This ensures a suitable grid structure for the reconstruction, as well as enabling quick and easy comparisons between the CFD and experimental results.
+
+In conclusion, the MI-RLS reconstruction technique developed and demonstrated in this project has proven useful for the reconstruction of shock layer flows. The MI-RLS opens up the possibility of gaining further insight into fluid dynamics by virtue of the versatility of the technique.
+
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

@@ -1,0 +1,528 @@
+%
+%% method.tex
+%%
+
+
+% % % % % % % % % %
+%  chapter method %
+% % % % % % % % % %
+\chapter{Methods}\label{chapter_method}
+In order to perform tomography as described in \S\ref{section_Fourier} and \S\ref{section_matrix}, using the DFM and block parameterisation methods, software needed to be written. This section describes the computational methods. The entire software suite has been written in standards compliant C++~\cite{stroustrup}, and so gains the benefits of structures such as ``classes'', and cross-platform compatibility due to readily available free C++ compilers on virtually every platform.\footnote{The author used the~\cite{gcc}.}
+
+Throughout this chapter, all images are presented in greyscale format where \emph{black} represents low values, \emph{white} represents high values, and transparent pixels indicate that no data is present. In some cases, particularly some of the images representing data in Fourier space, the colour scale has been altered to allow better identification of the features.
+
+
+\section{\emph{Lenna}}\label{Lenna}\index{Lenna}
+The example data used in this chapter is from a standard test image from the world of digital imaging (hence the examples will be $\mathbb{R}^2$, for illustrative purposes).
+\begin{figure}[h]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\includegraphics{Lenna.pdf}}
+  \caption{\emph{Lenna}}
+  \label{Lenna_orig}
+\end{figure}
+This image, of the model known as \emph{Lenna}, is probably the most famous image in digital imaging, shown in Figure~\ref{Lenna_orig}~\cite{rosenberg}. Originally a $512\times 512$ TIFF image, presented in RGB format,\footnote{RGB stands for ``red, green, blue'', where each pixel in an image is represented by a three dimensional integer vector whose components are weights of these three colours.} it has been converted to an 8-bit greyscale PNG file of dimensions $256\times 256$ for better use as a tomographic subject~\cite{TIFF,PNG,usc-sipi}.
+
+
+\section{Projections}\label{section_lenna_projections}
+In order to perform tomographic inversions of test data, projections first need to be created. The method employed for creating these projections is detailed later in \S\ref{comp_proj}.
+
+High resolution projections of \emph{Lenna} are displayed in Figure~\ref{Lenna_sinogram} as a \emph{sinogram}, where the vertical axis represents the angle of projection.
+\begin{figure}[h]\index{Lenna!sinogram}
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Lenna_projection.pdf}}
+  \caption{sinogram of \emph{Lenna}}\label{Lenna_sinogram}
+\end{figure}
+Each projection had a resolution of $362$ pixels,\footnote{This arose from the diagonal length of the image being $\sqrt{2\times256^2}$.} and there were $180$ angles of projection in total, separated by $1^\circ$ each.
+
+
+\section{DFM}\index{Direct Fourier Method}
+The Direct Fourier Method (DFM) is direct application of the Fourier Slice Theorem (equation~\ref{FST}). Once we have projection measurements through our subject, the DFM consists of the following steps:
+\begin{enumerate}
+  \item One dimensional Fourier transforms are performed on the data.
+  \item These transforms are overlayed onto a two dimensional Fourier plane.
+  \item An interpolation in performed in the two dimensional Fourier plane.
+  \item A reverse two dimensional Fourier transform is applied to reveal the subject.
+\end{enumerate}
+
+The following subsections will expand in these steps as they have been implemented in the current project.
+
+\subsection{One dimensional Fourier transform}
+For each projection angle, $\theta$, the projection $P_\theta \left( r \right)$ is a one dimensional function in $r$. For each $\theta$, a one dimensional Fast Fourier Transform\label{symbol_FFT} (FFT)\index{Fourier transform!fast Fourier transform} is performed. This study has utilised the FFTW library for performing Fourier transforms~\cite{fftw}.
+
+The rows in Figure~\ref{Lenna_sinogram_fft} shows one dimensional Fourier transforms of the rows of the sinogram in Figure~\ref{Lenna_sinogram}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.55\textwidth}{!}{\includegraphics{Lenna_fft_projection.pdf}}
+  \caption{One dimensional Fourier transforms of the sinogram of \emph{Lenna}}
+  \label{Lenna_sinogram_fft}
+\end{figure}
+The Real components of the complex values are shown at the top, and Imaginary components at the bottom. It should be kept in mind that although the Real and Imaginary components are displayed on separate plots, then are in fact part of the same dataset.
+
+For each image used in this study, the value $r=0$ lies at the midpoint of each projection. The FFT, however, requires the projection values corresponding to negative values of $r$ to be appended to the maximum end of the positive values of $r$, in order to perform the correct transform~\cite[pp~360--361]{bracewell}. That is, if $r$ lies in the range $\left[ -a, +a \right]$, where $a$ represents the maximum and minimum values of $r$ in the projection, then the reordering will look like~\cite[pg~106]{toft}
+\[
+  \left[ 0, 1, \ldots, a-1, a, \quad\text{splice here}\quad -a, -a+1, \ldots, -2, -1 \right] \text{.}
+\]
+
+When the FFT was applied for Figure~\ref{Lenna_sinogram} to generate Figure~\ref{Lenna_sinogram_fft}, each row was transformed separately. Before the FFT was performed, the first $180$ pixels were cut, and then appended to the later $182$ pixels (these values are used as opposed to $181$ pixels since after this shift, we required the $r=0$ pixel, at the centre of the original row, to lie at the beginning of the shifted row for the FFT procedure).
+
+This shifting procedure is a peculiarity of the discrete Fourier transform\label{symbol_DFT} (DFT)\index{Fourier transform!discrete Fourier transform} when the indices used are all non-negative (as is the case is many computer programmes).
+
+After the FFT is performed, another shifting needs to take place, since the FFT will represent negative frequency values as begin appended to the maximum end of the positive frequencies. So, if the result of the FFT is $\left[ 0 , b\right]$, then the reordering will look like
+\[
+  \left[ \frac{b}{2}+1, \frac{b}{2}+2, \ldots, b-1, b, \quad\text{splice here}\quad 0, 1, \ldots, \frac{b}{2}-1, \frac{b}{2}\right]\text{,}
+\]
+being sure that the fraction value $\frac{b}{2}$ is rounded up. When applied to the example above, after performing the FFT, the final $180$ pixels were cut and prepending to the beginning $182$ pixels (performing the FFT places the zero frequency in the first pixel in the row, and the negative frequencies lie at the end of the row, hence the negative frequencies need to be shifted back into correct numerical order).
+
+
+\subsection{Placing slices in two dimensional Fourier space}
+The one dimensional Fourier transform of each projection is placed into two dimensional Fourier space. This is done by firstly aligning the projection data along the $k_x$-axis in two dimensional Fourier space, with the zero term of the one dimensional transform aligning with the zero on the Fourier plane, and positive and negative values aligning appropriately along the $k_x$-axis. This overlay is then rotated counterclockwise by angle $\theta$, corresponding to the angle of projection.
+
+After each one dimensional transform has been overlayed appropriately onto two dimensional Fourier space, we have essentially created a polar grid pattern.
+
+
+\subsection{Interpolation in two dimensional Fourier space}\label{subsect_int}\index{interpolation}
+Before the two dimensional inverse Fourier transform can be performed, the polar grid pattern $\left( r,\theta \right)$ needs to be interpolated onto a rectangular grid $\left( k_x, k_y \right)$. There are many suitable methods for performing this interpolation. The simplest interpolation method available is \emph{nearest neighbour}\index{interpolation!nearest neighbour} interpolation. This simply assigns the value of the closest node of the polar grid to each rectangular grid point. A crude method, it has the advantage of being extremely fast, but at the expense of accuracy and quality. DFM implementations with this interpolation method can expect major artifact problems in reconstructions~\cite[pg~118]{toft}.
+
+A more appropriate algorithm is that of \emph{bilinear}\index{interpolation!bilinear} interpolation. This method involves firstly creating a set of points representing the rectangular grid. Each point $\left( k_x, k_y \right)$ on the grid is converted into polar coordinates $\left( r, \theta \right)$, to make comparisons easier with our existing data. Then, for each of these points a search is performed to determine: firstly, which radius $r_a$ is the largest radius not greater than $r$, and; secondly, which angle $\theta_\alpha$ is the largest angle not greater than $\theta$. This then ensures that $\left( r,\theta \right)$ lies between $r_a$ and $r_{a+1}$, and between $\theta_\alpha$ and $\theta_{\alpha+1}$.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.333\textwidth}{!}{\includegraphics{bilinear.pdf}}
+  \caption{Bilinear interpolation.}\label{bilinear}
+\end{figure}
+Figure~\ref{bilinear} gives a diagrammatic representation of these values and their relationship with the rectangular grid. The interpolated value is then computed as:
+\[
+\begin{split}
+  g_{r,\theta} &= \left( \frac{\theta_{\alpha+1} - \theta }{\theta_{\alpha+1} - \theta_\alpha} \right) \left( \frac{r_{a+1} - r}{r_{a+1} - r_a} g_{r_a,\theta_\alpha} + \frac{r - r_a}{r_{a+1} - r_a} g_{r_{a+1},\theta_\alpha} \right) \\
+               &\quad + \left( \frac{\theta - \theta_\alpha}{\theta_{\alpha+1} - \theta_\alpha} \right) \left( \frac{r_{a+1} - r}{r_{a+1} - r_a} g_{r_a,\theta_{\alpha+1}} + \frac{r - r_a}{r_{a+1} - r_a} g_{r_{a+1},\theta_{\alpha+1}} \right) \\
+\end{split}
+\]
+where $g_{r_\cdot,\theta_\cdot}$ denotes the values at the given points.
+
+One of the best methods available is that of \emph{natural neighbour}\index{interpolation!natural neighbour} interpolation~\cite{watson,sambridge:braun:mcqueen}. A high order method from the field of computational geometry, is is ideally suited for interpolation from non-rectangular data points. This method involves the following series of steps:
+\begin{enumerate}
+  \item The available data points on the polar grid are stored as single nodes, \ie no correlation between points.
+  \item A \emph{Voronoi diagram}\index{Voronoi diagram} is created from these nodes.
+    \begin{figure}[h]
+      \centering
+      \resizebox{0.55\textwidth}{!}{\includegraphics{Voronoi.pdf}}
+      \caption{Voronoi polyhedra (red) about a set of nodes (blue).}\label{Voronoi}
+    \end{figure}
+    This construct is simply a tessellation of the entire region into cells, one cell surrounding each node, which have the property that every point inside a cell is closest to its corresponding node than to any node outside the cell. These cells are called Voronoi polyhedra, and are demonstrated in Figure~\ref{Voronoi}. Voronoi polyhedra have the property that their area inversely reflects the local density of nodes~\cite{sambridge:gudmundsson}.
+  \item Given an arbitrary point $\left( k_x, k_y\right)$, a new Voronoi polyhedron is created about it, as shown in Figure~\ref{nn}.
+    \begin{figure}[h]
+      \centering
+      \resizebox{0.55\textwidth}{!}{\includegraphics{nn.pdf}}
+      \caption{New Voronoi polyhedron about $\left( k_x, k_y\right)$, with natural neighbours circled in blue.}\label{nn}
+    \end{figure}
+  \item The nodes whose Voronoi polyhedra intersect the Voronoi polyhedron of $\left( k_x, k_y\right)$ are called the \emph{natural neighbours}\index{natural neighbours} of $\left( k_x, k_y\right)$, refer to Figure~\ref{nn}. It is the values of the function at these nodes which will be used to interpolate for the value of the function at $\left( k_x, k_y\right)$.
+  \item The interpolated value is then determined as
+    \[
+      g \left( k_x, k_y \right) = \sum_{n=1}^N \frac{A_n}{A} g_n
+    \]
+    where $N$ is the number of natural neighbours of $\left( k_x, k_y\right)$, $A$ is the area of the Voronoi polyhedron about $\left( k_x, k_y\right)$, $A_n$ is the area of the overlap between the Voronoi polyhedron about $\left( k_x, k_y\right)$ and the Voronoi polyhedron of the $n^\text{th}$ natural neighbour, and $g_n$ is the function value of the $n^\text{th}$ natural neighbour.
+\end{enumerate}
+
+The current work uses the natural neighbour implementation of~\cite{watson} which, although consuming considerably more computing time than bilinear interpolation, produces markably better results.
+
+For the data in Figure~\ref{Lenna_sinogram_fft}, the two dimensional interpolation grid was $362 \times 362$. The result of the natural neighbour interpolation process is shown in Figure~\ref{Lenna_fft_2d}.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Lenna_fft_2d.pdf}}
+  \caption{Result of interpolation in two dimensional Fourier space (Real component on the left, Imaginary component on the right).}
+  \label{Lenna_fft_2d}
+\end{figure}
+
+Other higher order interpolation schemes have been implemented by others,\linebreak many based on approximations of the ``exact'' interpolation scheme proposed by~\cite{stark:woods:paul:hingorani}. This paper also demonstrated the strong dependency of the quality of the results on interpolation scheme. The results of the current implementation of the DFM with natural neighbour interpolation compares favourably with the higher order method employed by~\cite{gottlieb:gustafsson}, although no quantitative comparisons were made. Given that this project was focused on the development of a matrix reconstruction technique, other suitable higher order interpolation schemes for the DFM have not been implemented.
+
+
+\subsection{Reverse two dimensional Fourier transform}\label{Lenna_f_inversion}
+The final step in the Fourier Slice Theorem is to take the inverse two dimensional Fourier transform of the interpolated grid. Once again this is handled by the FFTW algorithm, and making sure to append the left half of the image to the right, and also append the bottom half of the image to the top (again, due to the nature of the indices used in the DFT), both before and after the transform.
+
+The result of performing in inverse FFT on the example data is shown in Figure~\ref{Lenna_fft_inv2d}.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Lenna_fft_inv2d.pdf}}
+  \caption{Inverse two dimensional Fourier transform of \emph{Lenna} (Real component on the left, Imaginary component on the right).}\label{Lenna_fft_inv2d}
+\end{figure}
+It can be noted that the majority of the structural information is contain within the Real component (as is evident by the greater dominance of whiteness in the greyscale values of the Real component than of the Imaginary component). The imaginary component shows an increasing gradiation from left to right across the image. In an exact reconstruction we would expect there to be no structure contained in the Imaginary component, since the original image was purely Real.
+
+Considering the absolute value of the complex number, we get our full inversion image, Figure~\ref{Lenna_fft_inv2dmod}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\includegraphics{Lenna_fft_inv2dmod.pdf}}
+  \caption{DFM inversion of \emph{Lenna}.}\label{Lenna_fft_inv2dmod}
+\end{figure}
+Now recalling that the original projections, shown in Figure~\ref{Lenna_sinogram}, consisted of projections with $362$ pixels, and noting that Figure~\ref{Lenna_fft_inv2dmod} is also $362\times 362$, we realise that this image covers a larger area than we desire. So, we cut $53$ pixels from the top, right, bottom and left of this image to retain the central $256\times 256$, analogous to the original images of \emph{Lenna}. So, our final image is shown in Figure~\ref{Lenna_fft}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\includegraphics[scale=0.25]{Lenna_fft.pdf}}
+  \caption{DFM inversion of \emph{Lenna} after removing redundant data.}\label{Lenna_fft}
+\end{figure}
+
+This reconstruction has succeeded in that one can unmistakable recognise the image of \emph{Lenna}. There are, however, several artifacts and errors worth noting:
+\begin{itemize}
+\item There is streaking at different angles and locations, which produce a variety of parallel and fan-like patterns.
+\item Sharp discontinuities are reconstructed. However, there appears to be an amount of blurring;
+\item The image appears darker in shade towards the left and right sides, when compared against the original.
+\end{itemize}
+Some of these discrepancies, such as the streaking, are common when working with the FFT~\cite{bracewell}. As mentioned above, the interpolation method also affects the quality of the results. However, no measurements have been made to determine how much of the overall error is related to interpolation artifacts, and how much to the limitations of the FFT.
+
+
+\section{MI-RLS}\index{MI-RLS}\label{section_MIRLS}\index{MI-RLS}
+This section will describe a matrix method using a block parameterisation. For simplicity it shall be referred to as the \emph{MI-RLS}\label{symbol_MIRLS} technique, or the matrix inversion using ray-tracing and least squares conjugate gradient.
+
+Since part of the desired outcome of this thesis was to produce a computer programme capable of utilising arbitrary block structures in the parameterisation, the following discussions of the geometric method are necessary in order to understand the programme's flexibility. The geometry, however, is quite simple.
+
+The concept of a block parameterisation can be simplified by looking at grids. Each cell in a given grid may be considered a basis function whose support is the cell itself.
+
+
+\subsection{Grid}\index{grid}\label{comp_proj}
+The two major concerns with numerically describing a grid, and each grid cell, are to ensure that it is arbitrary with respect to the type of grid, and that information about the grid structure is also dealt with appropriately. Although the current study only utilises structured grids, it was felt that the software needed to be well suited for further expansion to use unstructured grids.
+
+Computationally, any grid can be described by a series of points/nodes, and the way in which these nodes are connected together in order to form grid cells. Further information can be included in order to optimise calculations for computational speed. \cite{cfd-geom} describes some generally accepted grid structures used in the field of computational fluid dynamics, and these have been utilised here.
+
+Each grid consists of the following components:
+\begin{list}{}{\renewcommand{\makelabel}[1]{\hfil#1}\settowidth{\labelwidth}{\textbf{surface neighbour}}\settowidth{\leftmargin}{\textbf{surface neighbour}W}}
+  \item[\textbf{node}]              The nodes, in $\mathbb{R}^2$ or $\mathbb{R}^3$.
+  \item[\textbf{cell}]              The cell structure of the grid, \S\ref{s_cell}.
+  \item[\textbf{measure}]           The area/volume of each \textbf{cell}.
+  \item[\textbf{neighbour}]         Given any \textbf{cell}, these are its neighbouring cells, \S\ref{s_neighbour}.
+  \item[\textbf{surface cell}]      The cell structure on the exterior surface of the grid, \S\ref{s_surface}.
+  \item[\textbf{surface neighbour}] Neighbours of each \textbf{surface cell}, \S\ref{s_surface}.
+  \item[\textbf{boundary node}]     Nodes defining a single large \textbf{cell} that surrounds the entire grid, \S\ref{s_bcell}.
+  \item[\textbf{boundary cell}]     A large \textbf{cell} which surrounds the entire grid, \S\ref{s_bcell}.
+\end{list}
+Some of these will now be discussed in detail, as they are important in later discussions.
+
+
+\subsubsection{\textbf{cell}}\label{s_cell}\index{grid!cell}
+In order to determine the most appropriate representation for the \textbf{cell}s, the three most common types of grids used in computational work were inspected:
+\begin{description}
+  \item[Rectangular structured grids:] These are grids that look like grid paper. These types of grid are very fast to work with since they can be referenced by integer values that step along each axis. Also, the \textbf{neighbour}ing \textbf{cell}s and \textbf{surface cell}s are just as easily referenced.
+  \item[Non-rectangular structured grids:] Many CFD\label{symbol_CFD} (computational fluid dynamics) computations use these grids, which can be thought of as grid paper that has been bent, stretched and twisted in varying ways. These grids can usually be transformed into a rectangular grid, and hence dealt with as above. By making this transformation, one is aware that any straight lines that existed through the original grid will also be transformed, most likely into a non-linear curve which will not simplify the ray-tracing problem.
+  \item[Unstructured grids:] These grids are typically based on simplices,\footnote{Triangles in $\mathbb{R}^2$ or tetrahedra in $\mathbb{R}^3$~\cite{borowski:borwein}.} and it is common practice to consider each \textbf{cell} as a separate entity that is stored in a list of such entities, and referencing is done through the ``walking triangle algorithm''~\cite[pp~855--857]{sambridge:braun:mcqueen}. This notion of storing the structure of the \textbf{cell} as a separate entity can be applied equally as well to structured grids, by considering polygons and polyhedra as the \textbf{cell} shapes.
+\end{description}
+
+A single framework has been developed to describe any and each of these grid structures, and how to deal with them. The basic building block is a triangle\index{triangle}. The next several paragraphs will develop the \textbf{cell} framework.
+
+Each vertex in a triangle references one of the grid \textbf{node}s, rather than duplicating it completely. Figure~\ref{triangle} shows this concept.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{triangle.pdf}}
+  \caption{Creating a single triangle from an array of \textbf{node}s in $\mathbb{R}^2$.}\label{triangle}
+\end{figure}
+
+Building on this idea of a triangle, we can create a polygon\index{polygon}. Consider a polygon with $J$ edges/\textbf{node}s. The average of these \textbf{node}s is called the centroid, and we use this to help us piece together the polygon from $J$ triangles as in Figure~\ref{polygon}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{polygon.pdf}}
+  \caption{Piecing together a polygon from a number of triangles in $\mathbb{R}^2$.}\label{polygon}
+\end{figure}
+The reason we break the polygon into triangular pieces by utilising the centroid is for the cases when we are working with polygons in $\mathbb{R}^3$ and not all of the \textbf{node}s are coplanar,\footnote{A collection of points are considered coplanar if they all lie on the same plane.} which is likely when dealing with non-rectangular structured grids. This study only constructs quadrilaterals, but in fact any $n$-gon can be constructed from a collection of adjacent triangles all sharing the centroid as one of their vertices.
+
+Grids in $\mathbb{R}^3$ utilise polyhedra. Each face of a polyhedron can be described as a polygon. Hence, the entire polyhedron is a collection of polygonal facets. The simplest case, a cube, can be constructed from six square facets, where these squares are each made up from four triangles sharing the centroid of the square as one of their vertices.
+
+
+\subsubsection{\textbf{neighbour}}\label{s_neighbour}\index{grid!cell!neighbour}
+For any given \textbf{cell} in a grid, it may have other \textbf{cell}s which share \textbf{node}s with it. These cells are called \textbf{neighbour}s.\footnote{Note that this concept of \textbf{neighbour}s amongst grid \textbf{cell}s is different from the concept of natural neighbours amongst \textbf{node}s, as described in \S\ref{subsect_int}.} It is usual to refer to the \textbf{neighbour}ing \textbf{cell}s by index values. For example, in Figure~\ref{neighbour} \textbf{cell[$13$]} is surrounded by \textbf{neighbour}ing \textbf{cell}s $7$, $8$, $9$, $12$, $14$, $22$, $23$, $24$, $27$, $28$ and $29$ (numbering begins at the frontmost lower left cell, and proceeds horizontally rightwards before continuing in the next row above).
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{neighbour.pdf}}
+  \caption{Example of \textbf{neighbour} \textbf{cell}s in $\mathbb{R}^3$.}\label{neighbour}
+\end{figure}
+
+
+\subsubsection{\textbf{surface cell} and \textbf{surface neighbour}s}\label{s_surface}\index{grid!surface}\index{grid!surface!neighbour}
+Figure~\ref{surface} shows a \textbf{surface cell}, along with its \textbf{surface neighbour}s.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{surface.pdf}}
+  \caption{A \textbf{surface cell} and its \textbf{surface neighbour}s in $\mathbb{R}^3$.}\label{surface}
+\end{figure}
+\textbf{surface cell}s are simply particular facets of \textbf{cell}s in the grid that lie on the edge of the grid, \eg in Figure~\ref{surface} the red \textbf{surface cell} is the top face of \textbf{cell[$13$]}.
+
+
+\subsubsection{\textbf{boundary node}s and the \textbf{boundary cell}}\label{s_bcell}\index{grid!boundary cell}
+We can consider one large \textbf{cell} object that wholly contains the entire grid. For simplicity, the \textbf{boundary node}s of this \textbf{cell} exist at the extremities of the grid in a rectangular fashion, as demonstrated in Figure~\ref{bcell}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{bcell.pdf}}
+  \caption{A \textbf{boundary cell}, which is the smallest rectangle enclosing this unstructured grid in $\mathbb{R}^2$.}\label{bcell}
+\end{figure}
+This structure can help improve the efficiency of calculations by providing a localisation for the entire grid in one simple structure.
+
+\subsection{\textbf{ray}s and ray-tracing}\label{rt2}\index{ray-tracing}
+The current project is limited to using straight line \textbf{ray}s for the tomographic ray projections. As mentioned in~\ref{rt1}, projections requiring non-straight integration paths use specialised ray-tracing methods.
+
+A \textbf{ray} is simply a line in $\mathbb{R}^n$ along which we are going to integrate some values (equation~\ref{projection_equation}). Any straight line can be completely defined by two quantities, a slope\label{symbol_SlopeVector} vector, $\mathbf{s}_r$, and a position/zero\label{symbol_ZeroVector} vector, $\mathbf{z}_r$, where the $r$ subscript refers to the fact that we are working with a \textbf{ray}. The line is then
+\begin{equation}\index{ray}\label{ray_eq}
+  \mathbf{x}_r = \mathbf{s}_r \, t_r + \mathbf{z}_r \text{, } \forall t_r \in \mathbb{R} \text{,}
+\end{equation}
+as in Figure~\ref{line}, where $t_r$ is a dummy variable used to track the position along the ray.\footnote{The dummy variable $t_r$ in this equation is analogous to the dummy variable $x$ in the standard $x,y$ line equation $y=mx+c$.} Without loss of generality we can assume that the slope vector is normalised, \ie $\left\| \mathbf{s}_r \right\| = 1$, since it only provides us with the ``direction'' of the \textbf{ray} and gives no detail about the position.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.4\textwidth}{!}{\includegraphics{line.pdf}}
+  \caption{A \textbf{ray} in $\mathbb{R}^2$.}\label{line}
+\end{figure}
+
+In order to perform ray-tracing through a grid, let us first look at ray-tracing through a single \textbf{cell} in $\mathbb{R}^2$. Consider a \textbf{ray}, and a polygonal \textbf{cell}. We can check whether the \textbf{ray} traces through this polygon by checking each side of the polygon for an intersection. If the \textbf{ray} does not intersect any of the sides, then it does not pass through the polygon. However, if there is an intersection, we simply take the difference of the two intersection points (if a \textbf{ray} enters the polygon, it must also exit it) to produce the path length of the \textbf{ray} through this \textbf{cell}. Throughout this study we also normalise this path length with respect to the area of the polygon. Figure~\ref{poly_int} presents a \textbf{ray} intersecting a polygon.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{poly_int.pdf}}
+  \caption{Demonstrating a \textbf{ray} intersecting a polygon in $\mathbb{R}^2$.}\label{poly_int}
+\end{figure}
+Each of the sides of the polygon is a small segment of another line object. In order to deduce if the \textbf{ray} intersects a side, we must first see if the \textbf{ray} intersects the line in which the side is embedded. This line can be created by setting $\mathbf{s}_p = \text{\textbf{node}[} (i+1)\mod I \text{]} - \text{\textbf{node}[} i \text{]}$, where $I$ is the number of nodes in the $I$-gon, and also setting $\mathbf{z}_p = \text{\textbf{node}[} i \text{]}$, giving us $\mathbf{x}_p = \mathbf{s}_p \, t_p + \mathbf{z}_p$ (the $p$ subscript refers to the fact that this is one of the sides of the polygon). So we have two equations
+\begin{eqnarray}
+  \mathbf{x}_r & = \mathbf{s}_r \, t_r + \mathbf{z}_r \text{,}\label{line_int_eqs1} \\
+  \mathbf{x}_p & = \mathbf{s}_p \, t_p + \mathbf{z}_p \text{.}\label{line_int_eqs2}
+\end{eqnarray}
+We would like to know if these two lines intersect, \ie if there are values $t_r$ and $t_p$ for which $\mathbf{x}_r = \mathbf{x}_p$. We have two equations, and two unknowns, so it would seem the solution is obvious. We note that if the two lines are parallel to one another, there will never be an intersection. This is easy to check, by testing for the equality $\mathbf{s}_r = \mathbf{s}_p$.\footnote{Recall that the slope vectors are normalised, hence scaling is not an issue here.}
+
+In $\mathbb{R}^3$ it is worth determining if the lines are coplanar before proceeding, since the proceeding steps can contain significant numerical errors that would produce incorrect results. These two lines will be coplanar if~\cite[pg~727]{swokowski}
+\[
+\left( \mathbf{s}_r \times \mathbf{s}_p \right) \cdot \left( \mathbf{z}_r - \mathbf{z}_p \right) = 0 \text{.}
+\]
+If the lines are not coplanar, then they will not intersect at all (the previous equation is related to the distance between two lines, which is non-zero when two lines are not coplanar). However, if they \emph{are} coplanar and not parallel, then there will be exactly one point where the two lines intersect.
+
+Another complication arises in the fact that we have two unknowns, but each of equations~\ref{line_int_eqs1} and~\ref{line_int_eqs2} is a vector equation, so there are in fact $2n$ scalar equations. We need to break this problem down so that we only have two scalar equations. Let us consider two of the axes, $a$ and $b$ where $a \ne b$. In essence, what we are doing here is projecting the two lines onto the $ab$-plane. With this pair of equations we set $\mathbf{x}_r = \mathbf{x}_p$:
+\begin{eqnarray*}
+  s_{r_a} t_r + z_{r_a} &= s_{p_a} t_p + z_{p_a} \text{,}\\
+  s_{r_b} t_r + z_{r_b} &= s_{p_b} t_p + z_{p_b} \text{.}
+\end{eqnarray*}
+After some arithmetic, this can be written in matrix form:
+\[
+\begin{pmatrix} s_{r_a} & - s_{p_a} \\ s_{r_b} & - s_{p_b} \end{pmatrix}
+\begin{pmatrix} t_r \\ t_p \end{pmatrix} = 
+\begin{pmatrix} z_{p_a} - z_{r_a} \\ z_{p_b} - z_{r_b} \end{pmatrix} \text{,}
+\]
+and the solution to this system is
+\begin{equation}\label{line_matrix}
+  \begin{pmatrix} t_r \\ t_p \end{pmatrix} = 
+  \frac{1}{s_{r_b} s_{p_a} - s_{r_a} s_{p_b}}
+  \begin{pmatrix} - s_{p_b} & s_{p_a} \\ - s_{r_b} & s_{r_a} \end{pmatrix}
+  \begin{pmatrix} z_{p_a} - z_{r_a} \\ z_{p_b} - z_{r_b} \end{pmatrix} \text{.}
+\end{equation}
+Here we see that a solution exists if and only if the determinant, $s_{r_b} s_{p_a} - s_{r_a} s_{p_b}$, is non-zero~\cite[pg~58]{anton}. This would be the case if the two lines were parallel, or not coplanar. However, these tests have been carried out above, so we can be sure that the solutions for $t_r$ and $t_p$ found here produce the intersection point of the two lines. We can simply substitute one of these values back into equation~\ref{line_int_eqs1} or~\ref{line_int_eqs2} as appropriate to find the intersection point.
+
+The main reason that the above checks have been implemented is that if we had proceeded with the matrix calculation, equation~\ref{line_matrix}, and found values for $t_r$ and $t_p$, then substituted these back into equations~\ref{line_int_eqs1} and~\ref{line_int_eqs2}, we would need to check that $\mathbf{x}_r = \mathbf{x}_p$ (since $t_r$ and $t_p$ only solve for the intersection on the $ab$-plane). This process is fraught with numerical errors, since a seemingly exact solution is often prone to producing slightly different values for $\mathbf{x}_r$ and $\mathbf{x}_p$, and often these differences are too great to account for within reasonable tolerance schemes.\footnote{A \emph{tolerance} is the allowable difference between two numbers before they are considered unequal, in a computer. When working with single precision values on a computer, it was found that a tolerance of $10^{-4}$ was still too small to correctly check $\mathbf{x}_r = \mathbf{x}_p$. This order of tolerance is unacceptably large. By using the checks mentioned here, acceptable results were obtained using the computer's own \emph{epsilon} value.}
+
+Now that we have found the intersection of the two lines, let us call it $\mathbf{x}$, we need to check to see that this intersection is actually within the side of the polygon in question. This is a simple case of checking that
+\[
+\min \left\{ \text{\textbf{node}[} i \text{]}_k , \text{\textbf{node}[} i+1 \text{]}_k \right\} \le x_k \le \max \left\{ \text{\textbf{node}[} i \text{]}_k , \text{\textbf{node}[} i+1 \text{]}_k \right\}
+\]
+for each $k = 1, \ldots, n$. That is, that $\mathbf{x}$ lies in a box whose corners are defined by \textbf{node}[$i$] and \textbf{node}[$i+1$], depicted in Figure~\ref{intnbox}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.25\textwidth}{!}{\includegraphics{intnbox.pdf}}
+  \caption{Checking that an intersection point lies on the side of this polygon in $\mathbb{R}^2$.}\label{intnbox}
+\end{figure}
+
+Now we move on to ray-tracing through a single polyhedron in $\mathbb{R}^3$. By checking each facet of a polyhedron for intercepts with a \textbf{ray}, we can determine whether or not the ray traces through the polyhedron. After we have found the intersections of the \textbf{ray} with the polyhedron, say $\mathbf{x}_1$ and $\mathbf{x}_2$, we normalise the path length through the polyhedron by its volume, \ie $\frac{\left\| \mathbf{x}_2 - \mathbf{x}_1 \right\|}{\sqrt{V_\text{polyhedron}}}$. Given that each face of a polyhedron is itself a polygon, and that each polygon is made up of a collection of triangles, we need only check these triangles for intersection with the \textbf{ray}. Figure~\ref{polyh_int} shows an example of how a \textbf{ray} might intersect a polyhedron.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.666\textwidth}{!}{\includegraphics{polyh_int.pdf}}
+  \caption{Demonstrating a \textbf{ray} intersecting a polyhedron in $\mathbb{R}^3$.}\label{polyh_int}
+\end{figure}
+Note that a \textbf{ray} may intersect the polyhedron at more than two points, since the polygonal faces are not necessarily planar. Computationally, one reasonable way of dealing with this is give the line projection a value of
+\[
+  \max \left\{ \frac{\left\| \mathbf{x}_i - \mathbf{x}_j \right\|}{\sqrt{V_\text{polyhedron}}} : \mathbf{x}_i \ne \mathbf{x}_j \text{ are intersection points} \right\} \text{.}
+\]
+
+In order to determine if a \textbf{ray} has intersected a particular triangle, we first need to find out if it has intersected the plane which is defined by the three \textbf{node}s of the triangle. A plane can be defined by three \textbf{node}s, or by a normal\label{symbol_NormalVector} vector $\mathbf{n}_p$ and a point on the plane $\mathbf{z}_p$, where the $p$ subscript indicates that these values refer to the plane. These can be calculated as
+\begin{eqnarray*}
+  \mathbf{z}_p &=& \text{\textbf{node}[}a\text{]} \text{,} \\
+  \mathbf{n}_p &=& \left( \text{\textbf{node}[}b\text{]} - \text{\textbf{node}[}a\text{]} \right) \times \left( \text{\textbf{node}[}c\text{]} - \text{\textbf{node}[}a\text{]} \right) \text{.}
+\end{eqnarray*}
+The plane then is completely defined by
+\begin{equation}\index{plane}\label{plane_eq}
+  \left\{ \mathbf{x} : \left( \mathbf{x} - \mathbf{z}_p \right) \cdot \mathbf{n}_p = 0 \text{, } \mathbf{x}\in\mathbb{R}^3 \right\} \text{.}
+\end{equation}
+
+Before trying to find an intersection point, it is worth noting that if the slope of the \textbf{ray}, $\mathbf{s}_r$, is perpendicular to $\mathbf{n}_p$, then there will be no intersection point.
+
+Now, to find the intersection, substituting equation~\ref{ray_eq} into \ref{plane_eq} we can solve for $t_r$. Without loss of generality, we can assume that $\mathbf{n}_p$ and $\mathbf{s}_r$ are both normalised. Then, after some algebra, we find that
+\[
+  t_r = \frac{\left( \mathbf{z}_p - \mathbf{z}_r \right) \cdot \mathbf{n}_p}{\mathbf{s}_r \cdot \mathbf{n}_p} \text{.}
+\]
+By putting this value of $t_r$ back into equation~\ref{ray_eq} we can solve for the intersection point $\mathbf{x}$.
+
+To determine if this intersection point lies within our triangle we compare it with each side of the triangle (to determine if it lies inside or outside the triangle). In order to reduce numerical errors, we project the triangle, and $\mathbf{x}$, onto a plane in which the triangle does not collapse. If this projected triangle in $\mathbb{R}^2$ contains the projected value of $\mathbf{x}$, then it will also hold in the original $\mathbb{R}^3$ case. For the remainder of this section, it is assumed that we are working in $\mathbb{R}^2$.
+
+Consider the vector $\mathbf{u} = \left( u_1, u_2 \right) = \text{\textbf{node}[}b\text{]} - \text{\textbf{node}[}c\text{]}$. This represents the side of the triangle opposite \textbf{node}[$a$]. To find a normal to this vector, we can simply rotate it by $90^\circ$, $\mathbf{u}_{90^\circ} = \left( -u_2, u_1 \right)$. Also let us consider the vectors $\mathbf{v} = \text{\textbf{node}[}a\text{]} - \text{\textbf{node}[}b\text{]}$, and $\mathbf{w} = \mathbf{x} - \text{\textbf{node}[}b\text{]}$. If $\mathbf{x}$ lies inside the triangle, then both $\mathbf{v}$ and $\mathbf{w}$ should point towards the inside of the triangle, relative to $\mathbf{u}$, as in Figure~\ref{in_triangle}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{in_triangle.pdf}}
+  \caption{Determining if $\mathbf{x}$ lies inside the triangle.}\label{in_triangle}
+\end{figure}
+In order to quantify this, the two dot products $\mathbf{u}_{90^\circ} \cdot \mathbf{v}$ and $\mathbf{u}_{90^\circ} \cdot \mathbf{w}$ will either both be positive or both be negative. If, however, one of the dot products is positive and the other is negative, then this shows that these vectors point to opposite sides of the vector $\mathbf{u}$.
+
+By going through and repeating this process with the other two permutations of the indices $a$, $b$ and $c$, we will either discover that $\mathbf{x}$ lies on the external side of \emph{one} of the edges, or on the internal side of \emph{each} edge, and hence determine if $\mathbf{x}$ is contained within the triangle.
+
+So, we have shown how to project a \textbf{ray} through a given \textbf{cell}. There are two methods available for projecting through an entire grid structure. The first method checks every \textbf{cell} for an intersection with the \textbf{ray}. The advantage of this method is that the only grid structure that is necessary to be stored in memory are the \textbf{node}s and \textbf{cell}s. However, given that every \textbf{cell} must be checked, there is a large amount of redundant checking, leading to unnecessarily long computation times.
+
+With the low cost of modern computer memory, a technique which can dramatically reduce computation time, at the expense of extra memory requirements, makes sense. The second method, called the ``walking'' method, is one such method. It requires us to store in memory not only the \textbf{node}s and \textbf{cell}s, but also the \textbf{neighbour}s, \textbf{surface cells}s and \textbf{surface neighbour}s~\cite[pp~855--857]{sambridge:braun:mcqueen}.
+
+The ``walking''\index{ray-tracing!walking algorithm} method involves firstly determining whether or not the \textbf{ray} intersects the \textbf{boundary cell}. If not, then we can be assured that the \textbf{ray} does not intersect the grid at all. If it does, however, intersect the  \textbf{boundary cell}, then we begin searching through the \textbf{surface cell}s to find an intersection with the \textbf{ray}. Once we have found such a \textbf{surface cell}, we match it to its full \textbf{cell} (recall that a \textbf{surface cell} is simply a facet of a particular \textbf{cell}). We then begin the \textbf{ray} projection with this \textbf{cell}. Once we have finished working with this \textbf{cell} we then consider its \textbf{neighbour}s, and project the \textbf{ray} through any \textbf{neighbour}s that it intersects. This process is then repeated with further \textbf{neighbour}ing \textbf{cell}s, until the process is exhausted as the \textbf{ray} exits the other side of the grid.
+
+This walking algorithm is then repeated for each subsequent \textbf{ray}. This process can be sped up somewhat by, rather than searching through the list of \textbf{surface cell}s again, we begin by checking the last \textbf{surface cell} we worked with, and its \textbf{surface neighbour}s. Failing an intersection with any of these objects, we can then begin the search process again to find a \textbf{surface cell} intersected by the \textbf{ray}.
+
+By indexing each \textbf{cell} according to the total number of \textbf{cell}s in the grid, \ie $\text{\textbf{cell}}_j$ is the $j^\text{th}$ cell, and similarly index each of the \textbf{ray}s as $\text{\textbf{ray}}_i$, then the matrix elements $A_{ij}$ in equation~\ref{matrix_integral} are simply the normalised length of intersection between $\text{\textbf{cell}}_j$ and $\text{\textbf{ray}}_i$.
+
+One great advantage of this ray-tracing technique is that it does not rely on any scaling factors, hence is applicable to ray-tracing problems of arbitrary precision. Most other ray-tracing programmes involve stepping along each \textbf{ray} in increments in order to determine its passage through a grid.
+
+Also, it can be, and indeed has been used in the generation of sinograms. For example, Figure~\ref{Lenna_sinogram} was created by firstly creating a structured grid of $256\times 256$ square \textbf{cell}s (and $257\times 257$ \textbf{node}s), where each \textbf{cell} was assigned a pixel value according to its position in the original image, Figure~\ref{Lenna_orig}. As each \textbf{ray}, or path of integration, was ray-traced through this grid, a summation was stored. Each intersected \textbf{cell} in a single line projection contributed the following quantity to this summation: the product of the pixel value of the cell and the intersection length of the \textbf{ray} with the \textbf{cell}, normalised by the area of the \textbf{cell}. This summation therefore represents the value of the line projection, and hence enables the generation of a set of projections of the original image.
+
+
+\subsection{Matrix particulars}\label{M_particulars}\label{Lenna_m_inversion}
+Once the matrix elements $A_{ij}$ of equation~\ref{matrix_equation} are calculated as per the ray-tracing method above, we need to solve for $\mathbf{c}$, through one of the many methods available. After studying the situation, and the types of matrices that result from the \textbf{ray} projections, the following can be said about the matrix $A$:\footnote{As from \S\ref{parameterisation}, $A$ is an $N \times M$ matrix, where $N$ is the number of \textbf{ray} projections and $M$ is the number of \textbf{cell}s.}
+\begin{itemize}
+  \item Sparse, \ie mostly consists of zeros. Additionally, the larger our grid resolutions become, the more sparse $A$ becomes.
+  \item Non-negative, \ie $A_{ij} \ge 0 \; \forall i,j$, since we are dealing with physical quantities.
+  \item Non-symmetric, \ie $A \ne A^T$.
+  \item Rectangular, due to the general case being such that $M\ne N$.
+  \item Incompatible, \ie no exact solution exists, due to experimental and numerical errors.
+\end{itemize}
+Also, it is impossible to determine whether the rows of $A$ might be reordered to produce a matrix better suited for numeric computations. In fact, other than those listed above, $A$ has no properties which may enable the direct use of optimised inversion methods~\cite[pg~131]{toft}.
+
+When $M \approx N$, that is the number of equations is roughly of the same order as the number of unknowns, then a good solution may be found quickly with little effort. However, if the system is over-determined, \ie $N >> M$, and the density of \textbf{ray}s is greater than the density of \textbf{cell}s,\footnote{The \emph{density} here refers to, given a cross-section, how many \textbf{ray}s/\textbf{cell}s occupy a given unit.} particularly if there are errors in the collected data, it is likely that the solution will not converge to a usable solution since many of the equations will be inconsistent with other equations. The other case is when $N << M$, under-determined, which can result in singularities, producing highly unstable solutions.
+
+The most well known methods for solving a linear system with this mix of characteristics are iterative techniques based on the least squares conjugate gradient method~\cite{dongarra}. However, in the field of tomography, other iterative techniques have also been extensively used to solve this problem. The most well known of these methods rely on iteratively solving for the intersection between a set of hyperplanes, where these hyperplanes are simply geometric representations of the rows of $A$. The most well known of these are the Algebraic Reconstruction Technique (ART)\index{ART}, Simultaneous Iterative Reconstruction Technique (SIRT)\index{SIRT}, and the Simultaneous Algebraic Reconstruction Technique (SART)\index{SART}.
+
+The particular technique used in this research was the LSQR algorithm~\cite{LSQR_algorithm}\index{LSQR}, which has been shown to be superior to the methods mentioned above for the purpose of tomographic reconstructions~\cite[pg~19]{nolet}. This method has the capacity for any \emph{a priori} data to be easily included in the system, and it also has the potential for the results of a CFD solution or DFM reconstruction to be used as a starting point for the iterations.
+
+This method essentially solves for $\mathbf{c}$ in $A\mathbf{c}=\mathbf{p}$ by ``guessing'' an initial solution value for $\mathbf{c}$, usually $\mathbf{c}_0 = \mathbf{0}$, although one may also use the results of a previous calculation as a starting point for the iterations. This initial guess is updated according to a strict process, in order to minimise the equation $\left\| A\mathbf{c}_k - \mathbf{p} \right\|$\label{symbol_iterate}. This process is repeated for a given number of iterations, or until the residual has appropriately converged.
+
+The LSQR\index{LSQR} process consists of the following steps:
+\begin{enumerate}
+  \item Initialisation of parameters, including $\mathbf{c}_0$;
+  \item\label{bidiag} Bidiagonalisation\footnote{\emph{Bidiagonalisation} is a factorisation by which a matrix $A$ can be expressed as $A=UBV^T$, where $B$ is a square matrix that is bidiagonal (\ie entries exists only along the diagonal and the superdiagonal), and the matrices $U$ and $V$ are both orthogonal (\ie $UU^T=I$ and $VV^T = I$).} of the system, which presents a ``nicer'', square system;
+  \item\label{qr} Perform a QR factorisation\footnote{This is a process by which a matrix $B$ is factorised as $B=QR$ where $Q$ is orthogonal, and $R$ is upper triangular.} in order to obtain a solution to the bidiagonal system;
+  \item Update parameters, including $\mathbf{c}_k$, according to the solution found in step~\ref{qr};
+  \item Resume at step~\ref{bidiag}, unless convergence has been established.
+\end{enumerate}
+The details of these steps are given by~\cite{LSQR_www}, and can be readily downloaded from their website.
+
+LSQR considers a solution to have converged\index{LSQR!convergence} if the comparative size of the residual, $\mathbf{r}_k = A\mathbf{c}_k - \mathbf{p}$, has diminished beyond the numerical limits of the computer. Two tests are performed, and if either is satisfied, then~\cite{LSQR_paper} show that one can expect that the solution is stable within the limits of the computer. The first of these tests is
+\[
+\frac{\left\| \mathbf{r}_k \right\|}{\left\| \mathbf{p} \right\|} \le \varepsilon \text{,}
+\]
+and the second is
+\[
+\frac{\left\| A^T \mathbf{r}_k \right\|}{\left\| A \right\| \left\| \mathbf{r}_k \right\|} \le \varepsilon \text{,}
+\]
+where $\varepsilon$ is the computer's epsilon value.\footnote{C++'s \emph{epsilon} value is the smallest value for which $1+\varepsilon > 1$. Note that this value is different for single precision and double precision arithmetic, as well as different machine architectures.}
+
+To overcome the cases when $N >> M$ and $N << M$ a \emph{regularisation}\index{regularisation} can be applied, which restricts the way in which the solution converges. A simple regularisation is to ensure that the solution is positive, \ie at the end of each iteration check every element of $\mathbf{c}$ so that if $c_i < 0$ set $c_i = 0$~\cite{calvetti:landi:reichel:sgallari}. This crude regularisation is only applicable, however, in cases when it is known that the solution must be positive (such as the cases in this study). All of the solutions derived in this study have employed this regularisation, since we desire solutions which are non-negative.
+
+For the reconstruction of \emph{Lenna} from Figure~\ref{Lenna_sinogram}, the number of rows in the matrix is $N = 362\times 180 = 65,160$. For convenience, and knowing that the original image was $256\times 256$, the grid was chosen to be $M = 256\times 256 = 65,536$. So, we have $N \approx M$, ideal for increasing our chances of a good quality stable solution. Here we know the resolution of the original image. If, however, we only had the sinogram, it could be arbitrarily assumed that the width of the sinogram represents the diagonal distance of the original image, as described in \S\ref{section_lenna_projections} (in this case we would determine $q$ such that $\sqrt{2\times q^2} = \sqrt{2}\times q = 362$, \ie $q = 362/\sqrt{2}$, and then set $M=q^2$, as above).
+
+The ray-tracing technique outlined in~\ref{rt1} was employed to generate the matrix entries, $A_{ij}$. During this process, whenever a ``blank'' pixel from Figure~\ref{Lenna_sinogram} was reached (a blank pixel is one with no data, such as on the edges of this image) there was no ray-tracing performed for that particular pixel. This is one of the powers of MI-RLS, that is, the ability to reject particular pixel values to exclude it from the solution. This will, in effect, lower the value of $N$, however it will not change it so much that it is vastly different from $M$.
+
+A solution was obtained using the LSQR iterative matrix algorithm. Given an iteration limit of $1,000,000$, the LSQR solver had not terminated, though the size of the residual had reached a point of stability early in the iteration cycles.\footnote{If none of the LSQR convergence conditions are met, that does not mean that it has not reached an adequate solution. In double precision calculations, the numeric limit of the average 32-bit computer is of the order $10^{-16}$, however the solution can consider to be converged when the size of the residual has shrunk by several order of magnitude.} Figure~\ref{Lenna_convergence} confirms that the residual has indeed converged significantly, and that it is likely a stable solution has been reached.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Lenna_inv_convergence.pdf}}
+  \caption{LSQR convergence of \emph{Lenna}.}\label{Lenna_convergence}
+\end{figure}
+The result of the reconstruction is given in Figure~\ref{Lenna_inv}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\includegraphics{Lenna_inv.pdf}}
+  \caption{MI-RLS of \emph{Lenna}.}\label{Lenna_inv}
+\end{figure}
+Qualitatively, this reconstruction seems closer to the original Figure~\ref{Lenna} than the DFM reconstruction Figure~\ref{Lenna_fft}. The only visible artifact looks like a small random noise applied over the entire image, so called \emph{salt and pepper} noise as described by~\cite{kak:slaney}. Some of this pattern, however, further appears to form streaks (such as at the top of the image). Overall, the features are well constructed, and sharp changes are clearly recognised, and there appears to be no missing features.
+
+Throughout this thesis, another regularisation method has also been used, called the \emph{smoothing} operator~\cite{toft,nolet}, which can be described as follows:
+\[
+  \text{N}_i x_i - \sum_{k=1}^{\text{N}_i} {x_i}_{\text{n}_k} = 0
+\]
+where $x_i$ is the value of the $i$-th cell, \label{symbol_Ni}$\text{N}_i$ is the number of surrounding neighbours of the $i$-th cell and \label{symbol_xink}${x_i}_{\text{n}_k}$ is the value of the $k$-th neighbour of the $i$-th cell. This is visually depicted in Figure~\ref{smoothing_operator}.
+\begin{figure}[h]
+  \centering
+  \setlength{\unitlength}{10pt}
+  \begin{picture}(10,10)
+    \multiput(0,0)(2,0){6}{\line(0,1){10}}
+    \multiput(0,0)(0,2){6}{\line(1,0){10}}
+    \multiput(2.25,6.5)(2,0){3}{\put(0,0){$-1$}}
+    \put(2.25,4.5){$-1$}\put(4.75,4.5){$8$}\put(6.25,4.5){$-1$}
+    \multiput(2.25,2.5)(2,0){3}{\put(0,0){$-1$}}
+  \end{picture}
+  \caption{Depiction of the smoothing operator.}\label{smoothing_operator}
+\end{figure}
+The smoothing operator ensures that the values of adjacent cells do not vary too greatly. One consequence of this is that any sharp discontinuities will be blurred. Furthermore, the overall values may experience a reduction in intensity, as this regularisation also tends to push the solution towards zero, and it is only competition with the other data equations that keep the values non-zero.
+
+In the study of shock layer flows, a ``smoothing'' regularisation seems in conflict with the desire for strong resolution of sharp shock layer features. Whilst this is true, it will be shown in Chapter~\ref{chapter_phantoms3d} that such a regularisation proves useful in reconstructions where the original projections contains significant amounts of random noise.
+
+If the smoothing regularisation is applied then a subscript ``$\text{s}$'' will be used, \label{symbol_MIRLSs}MI-RLS$_\text{s}$.
+
+For the reconstruction of \emph{Lenna}, a second solution was obtained, with the smoothing regularisation applied. This solution converged within numerical limits after $348$ iterations. It is shown in Figure~\ref{Lennas_inv}. This image is more blurred than~\ref{Lenna_inv}, hence the noise patterns are less noticeable. However, the streaking is more pronounced across the entire image.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\includegraphics{Lennas_inv.pdf}}
+  \caption{MI-RLS$_\text{s}$ of \emph{Lenna}.}\label{Lennas_inv}
+\end{figure}
+
+
+\section{Error analysis}\label{2d_analysis}\index{Lenna!error analysis}
+In order to quantify the effectiveness of a given reconstruction technique, appropriate measurements need to be taken. The visual observations made in sections~\ref{Lenna_f_inversion} and~\ref{Lenna_m_inversion} show that MI-RLS offers comparable results to the DFM, at least on appearance, but they give no indication of ``how much'' the images differ or align.
+
+Two different measurements are used, one to examine the broad structure of given reconstructions, and the other examines more specific regions.
+
+
+\subsection{Difference measures}\label{Lenna_difference}\index{difference measures}
+The first of these measurements looks at a difference map, $\mathbf{x}_\text{d}$, whose values are calculated as follows
+\[
+  {x_\text{d}}_i = \left| x_i - {x_\text{ref}}_i \right|
+\]
+where $\mathbf{x}_\text{ref}$ is the reference, or original, data and $\mathbf{x}$ is the reconstruction being examined. A ``measure''\index{L2 measure} of the overall difference of the reconstruction can then be calculated as:
+\[\label{symbol_L2}
+  L_2 = \frac{\sqrt{\sum_i {x_\text{d}}_i^2}}{\sqrt{\sum_i x_i^2}}
+\]
+which, if multiplied by a factor of $100$, can be considered a percentage error~\cite{toft}.
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM, $L_2=0.23$]{\resizebox{0.475\textwidth}{!}{\includegraphics[scale=0.25]{Lenna_fft_difference.pdf}}\label{Lenna_fft_difference}} \ \subfigure[MI-RLS, $L_2=0.02$]{\resizebox{0.475\textwidth}{!}{\includegraphics[scale=0.25]{Lenna_inv_difference.pdf}\label{Lenna_inv_difference}}}
+  \caption{Difference images.}
+\end{figure}
+Figures~\ref{Lenna_fft_difference} and~\ref{Lenna_inv_difference} show the difference maps for the DFM inversion and for the MI-RLS respectively.\footnote{The difference map for the MI-RLS$_\text{s}$ is not shown.} It is apparent from these two images that the MI-RLS and DFM have performed differently. The nature of the error in the MI-RLS seems to be random, but more concentrated around areas of complex structure, such as \emph{Lenna}'s hair. The DFM, however, shows errors around regions of sharp discontinuity, which is a result of aliasing~\cite{bracewell}. Also apparent are the broad deviations at the left and right edges of the image.
+
+This evidence, which favours the MI-RLS as having produce a better visual reconstruction, is reinforced by the $L_2$ measures, shown complete in the following table.
+\begin{center}
+  \begin{tabular}{| l | c |} \hline
+    inversion          & $L_2$ \\ \hline\hline
+    DFM                & 0.23 \\ \hline
+    MI-RLS             & 0.02 \\ \hline
+    MI-RLS$_\text{s}$  & 0.03 \\ \hline
+  \end{tabular}
+\end{center}
+The MI-RLS has been an order of magnitude more effective at reconstructing \emph{Lenna} from her sinograms than the DFM. However, once smoothing has been turned on, the fit is reduced by about $40\%$, compared with the case of not using smoothing, but still an order of magnitude more effective than the DFM.
+
+
+\subsection{Diagonal cut}
+In order to graph the difference between the DFM and MI-RLS, a diagonal cut has been taken, from the bottom left to the top right, and the values plotted against the same cut in the original image. Figure~\ref{Lenna_cut} shows these cuts.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{Lenna_slice.pdf}}
+  \caption{Diagonal cuts of \emph{Lenna} inversions.}\label{Lenna_cut}
+\end{figure}
+From this graph we can see the MI-RLS following very closely to the original image, with small amounts of noise in parts.
+
+The DFM has produced the correct overall structure, but clearly has errors in amplitude, especially at the left and right of the graph. This is partly a result of the effect, known as Gibbs phenomenon,\footnote{\label{Gibbs}Gibbs phenomenon is a feature of functions constructed from Fourier series terms~\cite[pp~209-211]{bracewell}. If the original function contained sharp discontinuities, then the higher frequency terms in the Fourier series, necessary for resolving the discontinuity, would produce local distortions about the discontinuity. These distortions appear as overshoot and undershoot of the values adjacent to the discontinuity.} whereby sharp discontinuities are distorted due to limited frequency components.
+
+No further analysis has been done on \emph{Lenna}, since the focus of this project was to work in $\mathbb{R}^3$, and with objects vastly different to a photograph of a human. In $\mathbb{R}^2$, high resolution data is easy to work with as it requires fewer computing resources (memory and CPU time). However, the results obtained here are evidence that the MI-RLS compares favourably against the DFM.
+
+
+% % % % % % %
+%  Remarks  %
+% % % % % % %
+\section{Remarks}
+One of the great strengths of the MI-RLS is that there are no restrictions upon the nature of the rays. That is, the ray paths, $\Gamma_i$, can traverse any physical path and the MI-RLS is be able to include that data into its calculations. The DFM, however, is only capable of two dimensional inversions, hence any problem in three dimensions must be broken down into parts. In particular, these ``parts'' are required to be two dimensional planes. Hence, there is a restriction upon the geometry of the ray paths when applying the DFM.
+
+The generic algorithms described for the MI-RLS work in arbitrary dimension, arbitrary numerical precision, and arbitrary grid structures. It was found, however, that single precision calculations could not guarantee the necessary precision in some of the checking procedures, therefore double precision has been used throughout.
+
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

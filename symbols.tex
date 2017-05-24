@@ -1,0 +1,61 @@
+%%
+%% Template abstract.tex
+%%
+
+\chapter*{Symbols \& abbreviations}
+\addcontentsline{toc}{chapter}{Symbols \& abbreviations}
+
+\begin{list}{}{\renewcommand{\makelabel}[1]{\hfil#1 : }\settowidth{\labelwidth}{$\left\{ \mathbf{x} : \text{conditions} \right\}$ : }\settowidth{\leftmargin}{W$\left\{ \mathbf{x} : \text{conditions} \right\}$ : }}
+  \item[ANU] Australian National University
+  \item[APAC] Australian Partnership for Advanced Computing
+  \item[$\mathbb{R}^n$] $n$-dimensional space, \ie $\left( x_1, x_2, \dots, x_n \right)$ space
+  \item[$\Delta\phi$] phase shift
+  \item[$\Gamma$] ray path
+  \item[$\lambda$] wavelength
+  \item[$\eta$] refractive index
+  \item[$\mathbf{x}$] vector in $\mathbb{R}^n$
+  \item[$\kappa$] Gladstone-Dale coefficient, page~\pageref{symbol_GladstoneDale}
+  \item[$\rho$] density
+  \item[$f : \mathbb{R}^n \rightarrow \mathbb{R}$] $f$ is a scalar valued function of $n$ variables
+  \item[$h_{r,\boldsymbol{\omega}}$] hyperplane at distance $r$ and ``angle'' $\boldsymbol{\omega}$, page~\pageref{symbol_Hyperplane}
+  \item[$h\subset \mathbb{R}^n$] $h$ is a subset of $\mathbb{R}^n$
+  \item[$\left\{ \mathbf{x} : \text{conditions} \right\}$] a subset of values $\mathbf{x}$ which adhere to the given $\text{conditions}$
+  \item[$\mathbf{a}\cdot\mathbf{b}$] the dot product of vectors $\mathbf{a}$ and $\mathbf{b}$
+  \item[$\left| x \right|$] the absolute value of the scalar $x$
+  \item[$\left\| \mathbf{x} \right\|$] the length of the vector $\mathbf{x}$
+  \item[$\mathcal{R}$] Radon transform, page~\pageref{symbol_RadonTransform}
+  \item[$P$] ray projection, page~\pageref{symbol_projection}
+  \item[$P_\theta$] projection at angle $\theta$, page~\pageref{symbol_projections}
+  \item[$\theta$] angle of projection, page~\pageref{symbol_projection_angle}
+  \item[$\nabla^2$] Laplacian, page~\pageref{symbol_Laplacian}
+  \item[$\sum_{i=\text{a}}^\text{b} q_i$] summation of values $q_i$ from $i=\text{a}$ to $i=\text{b}$
+  \item[$\mathcal{F}$] Fourier transform, page~\pageref{symbol_FourierTransform}
+  \item[DFM] Direct Fourier Method, page~\pageref{symbol_DFM}
+  \item[$\mathcal{B}$] Backprojection operator, page~\pageref{backprojection}
+  \item[$p_i$, $\mathbf{p}$] collection of ray projections, page~\pageref{ray_projection}
+  \item[$c_j$, $\mathbf{c}$] constants
+  \item[$e_j$] basis functions
+  \item[$A$, $A_{ij}$] matrix with $N$ rows and $M$ columns
+  \item[$\mathbf{x}\in A$] $x$ is contained in the set $A$
+  \item[$\mathbf{x}\notin A$] $x$ is not contained in the set $A$
+  \item[$V$] volume
+  \item[$\mathcal{A}$] Abel transform, page~\pageref{Abel}
+  \item[FFT] fast Fourier transform, page~\pageref{symbol_FFT}
+  \item[DFT] discrete Fourier transform, page~\pageref{symbol_DFT}
+  \item[MI-RLS] Matrix Inversion using Ray-tracing and Least Squares Conjugate Gradient, page~\pageref{symbol_MIRLS}
+  \item[MI-RLS$_\text{s}$] MI-RLS with the smoothing regularisation, page~\pageref{symbol_MIRLSs}
+  \item[CFD] computational fluid dynamics, page~\pageref{symbol_CFD}
+  \item[$\mathbf{z}$] zero vector, page~\pageref{symbol_ZeroVector}
+  \item[$\mathbf{s}$] slope vector, page~\pageref{symbol_SlopeVector}
+  \item[$\mathbf{n}$] normal vector, page~\pageref{symbol_NormalVector}
+  \item[$\mathbf{c}_k$] $k$-th attempt at iteratively finding a solution for $\mathbf{c}$, page~\pageref{symbol_iterate}
+  \item[$N_i$] the number of \textbf{neighbour}ing \textbf{cell}s surrounding the $i$-th \textbf{cell}, page~\pageref{symbol_Ni}
+  \item[${x_i}_{\text{n}_k}$] the $k$-th \textbf{neighbour}ing \textbf{cell} of the $i$-th \textbf{cell}, page~\pageref{symbol_xink}
+  \item[$L_2$] an error measure, page~\pageref{symbol_L2}
+  \item[$\sigma^2$] variance in the Gaussian error applied to a set of projections, page~\pageref{symbol_variance}
+\end{list}
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

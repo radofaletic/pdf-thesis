@@ -1,0 +1,47 @@
+%%
+%% Template appendix.tex
+%%
+
+\chapter{Computing details}\label{computing_details}
+Two computing platforms were used to generate the tomographic reconstructions in this work. Firstly, a standard desktop PC, and secondly the APAC's supercomputer known as \emph{sc.apac.edu.au}, or \emph{SC}. Details of these two machines are summarised in Table~\ref{computers}.
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{|l||c|c|}\hline
+                         & desktop PC                & \emph{SC} \\ \hline\hline
+    architecture         & $32$-bit x86              & $64$-bit AlphaServer SC45\\ \hline
+    processor            & AMD Thunderbird $1.4$~GHz & HP Alpha 21264C $1$~GHz\\ \hline
+    number of processors & $1$                       & $508$ \\ \hline
+    memory               & $768$~MB                  & $700$~GB \\ \hline
+    operating system     & SuSE~Linux~9.0            & Tru64~UNIX~5.1a \\ \hline
+  \end{tabular}
+  \caption{Details of computers used.}\label{computers}
+\end{table}
+The \emph{SC} was used for the MI-RLS reconstructions which are tabulated in Table~\ref{SC_reconstructions}.
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|c|c|}\hline
+    model               & section \\ \hline\hline
+    \emph{Stark$_{50}$} & \S\ref{Stark50sect} \\ \hline
+    \emph{hemisphere}   & \S\ref{hemisphere_sect} \\ \hline
+    \emph{hyperboloid}  & \S\ref{hyperboloid_sect} \\ \hline
+  \end{tabular}
+  \caption{MI-RLS reconstructions which used the \emph{SC}.}\label{SC_reconstructions}
+\end{table}
+All other MI-RLS and DFM reconstructions were performed with the desktop PC.
+
+MI-RLS reconstructions on the desktop PC typically took $2$--$4$~hours of computing time, including ray-tracing and LSQR solving, and consumed $400$--$700$~MB of memory. The MI-RLS reconstructions listed in Table~\ref{SC_reconstructions} took $5$--$12$~hours on the \emph{SC} and consumed $4$~GB of memory. Only one node of the \emph{SC} was utilised, since the computer programme for the MI-RLS did not utilise the Message Passing Interface~\cite{mpi} necessary to access the shared memory and multiple processors of the supercomputer. The bulk of the computing time, $80\%$, for the MI-RLS reconstructions was taken up by the ray-tracing.
+
+Computing time for the DFM was far less, around $20$~minutes for the largest reconstruction. Memory requirements were negligible.
+
+All computer code is the original work of the author, and was written using standards compliant C++~\cite{stroustrup}, and compiled with the~\cite{gcc}. Also utilised were the freely available FFTW~\cite{fftw} and libPNG~\cite{libpng} libraries, the LSQR routine of~\cite{LSQR_paper}, the Plot3D grid file format as described in~\cite{fast} and~\cite{cfd-geom,cfd-view}, and algorithm for the generation of random number from~\cite{boost} and~\cite{MT}.
+
+Other software packages used include MayaVi~\cite{MayaVi} for generating 3D visualisations, The GIMP~\cite{gimp} and ImageJ~\cite{imagej} for 2D imaging, and~\cite{OOo} for diagrams and graphs.
+
+This work was supported by the National Facility of the Australian Partnership for Advanced Computing, \href{http://nf.apac.edu.au/}{{h}ttp://nf.apac.edu.au/}.
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

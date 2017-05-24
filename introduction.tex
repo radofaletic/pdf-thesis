@@ -1,0 +1,45 @@
+%%
+%% Template introduction.tex
+%%
+
+\chapter{Introduction}
+
+Measuring three dimensional flow properties of a hypersonic flow in a shock tunnel requires the use of non-intrusive optical techniques. The use of different techniques enables the measurements of a range of flow properties. For example, planar laser-induced fluorescence (PLIF) is capable of generating high resolution measurements of many flow properties, including temperature~\cite{palma:danehy:houwing} and species number density~\cite{gaston:fox:houwing:danehy:mudford}. This technique provides information about flow properties in a plane of the flow illuminated by the laser sheet. When fully three dimensional measurements are desired, it is necessary to employ tomographic techniques in order to reconstruct the flow properties from line of sight measurements such as schlieren and interferometry~\cite{merzkirch}.
+
+Through the use of interferometry, it is possible to determine the refractive index of a flow, which in turn is related to density. In a shock tunnel facility there are, however, a number of experimental restrictions which can impede the collection of useful data. These include:
+\begin{enumerate}
+  \item visual access to the flow;
+  \item obstructions in the field of view;
+  \item short test times;\footnote{Shock tunnels are pulsed facilities with test times of microseconds. Conventional wind tunnels are continuously running, and offer much longer test times of seconds, minutes or greater.}
+  \item impurity emissions~\cite{palma:houwing:sandeman}; and
+  \item repeatability of the flow, particularly in the case of turbulent flows.
+\end{enumerate}
+Tomographic techniques used in the past have been limited in their ability to reconstruct some flow features, due to the first three of these experimental restrictions. In particular, analytical techniques such as the Direct Fourier Method (DFM) and backprojection, which provide fast and highly accurate reconstructions, are only capable of working with series of planar data that do not contain shadows from flow obstructions such as test models. Techniques which are capable of accounting for opaque objects have only been applied in two dimensions.
+
+The latter two of the experimental restrictions listed above are properties of the experimental situation that cannot be accounted for in tomographic calculations, and must be addressed prior to performing tomographic reconstructions.
+
+One of the important features of hypersonic flows over test objects is that shock waves are often generated. Shock waves represent sharp discontinuities in flow properties which can be difficult to reconstruct with limited projection data. Different reconstruction methods resolve these features with varying degrees of accuracy with regards to position and amplitude. Pre-empting the nature of these shock structures can facilitate reconstruction~\cite{houwing:takayama:koremoto:hashimoto:faletic:gaston}.
+
+Few techniques have been successfully employed for performing tomography in shock layer and related flows. A summary of the relevant works is given below:
+\begin{description}
+  \item[\cite{morton_thesis}] The DFM was used to reconstruct two dimensional slices of the density in a supersonic expansion flow and a hypersonic flow containing a bow shock. Interferometric data was gathered using a Mach-Zehnder interferometer, and Argon was used as the test gas in both sets of experiments. Both reconstructions successfully resolved the density fields of the flows, and demonstrated that the DFM is an appropriate technique for performing tomography on hypersonic flows where the viewing angles revolve about a single axis and there are no obstructions in the flow.
+  \item[\cite{zhao:cha}] This paper presents a tomographic technique involving\linebreak polynomial basis functions in a matrix reconstruction. The technique was used to reconstruct two dimensional slices of the temperature field of a subsonic flow over an aircraft forebody. Holographic interferometry was used to collect interferograms, some of which contained the shadow of the opaque aircraft model. The reconstruction showed close agreement with measurements from thermocouples, and was able to account for the presence of the aircraft model in the reconstruction process.
+  \item[\cite{houwing:takayama:koremoto:hashimoto:faletic:gaston}] In an axi-symmetric flow situation, the tomographic equations can be reduced to a simple Abel transform, greatly simplifying the problem. This technique was applied to a steady hypersonic flow of air over a hemisphere, and double exposure holographic interferometry was used to record phase changes along the line of site through the flow. The technique used was able to work with data containing shadows from the opaque test object in the flow. Position and amplitude of the shock structure was reconstructed with high resolution.
+  \item[\cite{honma:ishihara:yoshimura:maeno:morioka}] This work used a convolution backprojection technique for reconstructing the density in flows containing complex shock structures. A Mach-Zehnder interferometer was used for generating interferograms, and the test gas was Nitrogen. Two flows were studied. Firstly, the discharged shock wave from a square duct, and secondly, interacting shock waves from a pair of circular ducts. These experiments demonstrated the usefulness of this tomographic technique for studying three dimensional shock wave structures.
+\end{description}
+
+The purpose of this thesis is the development and implementation of a reconstruction technique, and computer programme, that is capable of resolving flow structure in regions of limited data, such as around a test model where visual access to the flow is obstructed by the model, and the resolution of shock features. As such, it is written primarily for those studying fluid dynamics in shock tunnel situations. In particular, this thesis is presented in such a way as to extend the work of~\cite{morton_thesis}, whose experiments were performed in the same laboratory, the Aerospace and Laser Diagnostic Research Laboratory (ALDiR) at the Australian National University (ANU). The computer programme has been written with particular attention paid to its portability to different facilities and computing platforms, ease of use by researchers not familiar with tomographic constructs, flexibility in regards to potential expansion and additions to its capabilities, and completely proprietary free to enable quick and cheap installation without the need for commercial third party tools.
+
+Chapter~\ref{chapter_theory} will detail the necessary theory for performing tomographic reconstructions from phase data from interferometric measurements. Chapter~\ref{chapter_method} details an implementation of the DFM, and the implementation of a method capable of achieving the above objectives, MI-RLS. Both methods have been implemented in a software programme and used in Chapters~\ref{chapter_method} to~\ref{chapter_experimental} to perform reconstructions.
+
+Chapter~\ref{chapter_method} presents the reconstructions of a standard photograph used in image analysis. This is a two dimensional example, and is used purely to demonstrate the effectiveness of the MI-RLS technique when presented with high resolution projection data. The following chapter, Chapter~\ref{chapter_phantoms3d}, uses several standard phantom objects from tomographic literature to test the MI-RLS in three dimensional situations with limited resolution and projection data. In both chapters, it will be shown that the MI-RLS offers comparable results, both visually and quantitatively, to the DFM.
+
+Finally, Chapter~\ref{chapter_experimental} uses the MI-RLS to reconstruct the three dimensional density field for two hypersonic shock layer flows, and these are compared with results from the DFM. The reconstructions will demonstrate the usefulness of the MI-RLS, as well as expose some of its weaknesses.
+
+Summaries, conclusions, and suggestions for further work are presented in Chapter~\ref{chapter_conclusion}.
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

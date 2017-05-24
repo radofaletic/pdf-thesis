@@ -1,0 +1,364 @@
+%
+%% theory.tex
+%%
+
+
+% % % % % % % % % %
+%  chapter theory %
+% % % % % % % % % %
+\chapter{Tomography}\label{chapter_theory}\index{tomography!theory}
+
+The word \emph{tomography} is derived from two Greek words: \emph{tomos}, meaning slice, and \emph{graphia}, meaning a form of recording or representation~\cite{dictionary}. The mathematical process known as \emph{tomography} is the reconstruction of a function from its integrations along a set up hyperplanes\footnote{\index{hyperplane}\label{hyperplane}A straight line is a hyperplane in $\mathbb{R}^2$, and a plane is a hyperplane in $\mathbb{R}^3$.} (slices) intersecting the domain of the function.
+
+The first widespread tomographic processes involved measuring the result of the absorption of electromagnetic waves as they passed through objects from different angles \cite[ch~1]{deans}. The ``function'' in these cases were the absorptivity of the subject, and integration was performed along lines depicting the ray paths of the waves. Computer aided tomography\index{computer aided tomography} (CAT) is a well known application of tomography, familiar to most people in the modern world. This medical diagnostic technique involves taking x-ray images of a patient's body from a number of viewing angles. As the x-rays pass through the patient they are attenuated depending upon the density of the body tissue they pass through. When they exit the patient's body the attenuated rays are captured by a detector and are used as data for performing tomographic reconstructions. Medical CAT reconstructions most often utilise backprojection techniques (described in \S\ref{section_backprojection})~\cite[ch~6]{toft}.
+
+Interferometry of shock layer flows has been performed by~\cite{boyce_paper}, \cite{sun:yada:jagadeesh:onodera:ogawa:takayama} and~\cite{honma:ishihara:yoshimura:maeno:morioka}. In most cases lasers are used as the source of the light rays, which change phase as they pass through the test section according to the refractive index changes within the flow. Appropriate application of tomographic methods allows for the reconstruction of the refractive index, which has a linear relationship with the density of the flow and thus allows for reconstruction of the density field.
+
+This chapter will detail the concept of tomography, and methods for performing parallel-ray tomographic reconstructions of density fields of shock layer flows.
+
+
+\section{Interferometry}\label{interferometry_sect}\index{interferometry}
+A flow interferogram is a fringe pattern produced by the change in phase experience by light when it passes through the flow. The light beam is initially split, with a beam splitter, into two beams. One beam passes through the test section of the flow, and the other beam is diverted around the flow. Finally, the two beams are recombined, producing a fringe pattern corresponding to their phase difference, and this difference is captured on either a film or digital recording medium.
+
+Figure~\ref{interferometer} demonstrates the basic experimental configuration for performing interferometry in a shock tunnel with a Mach-Zehnder\index{interferometry!Mach-Zehnder interferometer} interferometer.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{interferometer.pdf}}
+  \caption{Mach-Zehnder interferometer.}\label{interferometer}
+\end{figure}
+This diagram shows a collimated beam being split into an object beam and a reference beam. The object beam passes through the test section of the shock tunnel, experiencing phase shifts according to refractive index changes across the flow. Outside of the flow, the reference beam is passed through a duplicate set of optics, and later recombined with the object beam at a second beam splitter. This recombined collimated beam is then passed through appropriate optics in order to capture the interference fringe pattern either on film or a charge coupled device (CCD).
+
+Using this type of interferometer allows the recording of the amplitude of the fringe pattern. Double exposure holographic\index{interferometry!double exposure holographic} interferometry, however, is able to record the complete phase information of the light~\cite{merzkirch:gersten}. The experimental configuration for this type of interferometry is depicted in Figure~\ref{interferometer_hi}.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{interferometer_hi.pdf}}
+  \caption{Holographic interferometer.}\label{interferometer_hi}
+\end{figure}
+As shown in this diagram, a narrow beam light source is split into an object beam and reference beam. Both beams are expanded and ultimately recombined forming an interference pattern which is recorded on a holographic plate, creating a hologram. The object beam, which has passed through the test section of the shock tunnel, can be reconstructed at a later time by illuminating the hologram with the original reference beam. A single recording, however, will not depict the phase \emph{change} experienced as the object beam passed through the flow. Rather, it will only depict the absolute phase of the object beam. In order to perform interferometry, two recordings are made. Firstly, a hologram is recorded with the flow turned off, as already described. Secondly, with the same holographic plate in place, a second exposure is made with the flow turned on. This process causes, firstly, the reference beam to reconstruct the first recording of the object beam, and secondly, the new object beam interferes with the reconstructed original beam creating a fringe pattern. This fringe pattern represents the phase change of the object beam due to the refractive index properties of the flow.
+
+All of the interferometric data used in this thesis were obtained from finite fringe interferograms with high heterodyning frequencies. The finite fringe interferograms were reduced to phase maps by the two dimensional Fourier transform method described by~\cite{bone:bachor:sandeman}, \cite{bone} and~\cite{babinsky:takayama}. This method involved the following steps:
+\begin{enumerate}
+  \item Performing a two dimensional Fourier transform of the interferogram;
+  \item Applying a filter operation. This second step was required to remove both low frequency and high frequency noise from the data;
+  \item Performing a frequency shift in the Fourier transform plane, so that the data is located around zero frequency;
+  \item Performing a two-dimensional inverse Fourier transform to produce the filtered inverse transform;
+  \item Determining the phase by evaluating the arctangent of the ratio of the imaginary and real parts of the inverse transform;
+  \item ``Unwrapping'' the phase by adding multiples of $2\pi$ where appropriate. This step requires a sophisticated search algorithm as described by~\cite{bone}; and
+  \item Removing any residual background phase.
+\end{enumerate}
+After performing these steps we have a measurement of the phase change according to the \emph{interferometer equation}, which applies to both the Mach-Zehnder and double exposure holographic interferometer results:
+\[
+  \frac{\Delta\phi}{2\pi} = \int_{\Gamma} \frac{1}{\lambda} \left( \eta \left( \mathbf{x} \right) - \eta_\text{ref} \right) \, \dee \mathbf{x} \text{,}
+\]
+where $\Delta\phi$ is the phase change, $\Gamma$ is the ray path, $\lambda$ is the wavelength of the light source, $\eta \left( \mathbf{x} \right)$ is the refractive index of the flow and $\eta_\text{ref}$ is the refractive index in the reference arm of the interferometer.
+
+When the distances involved and variations in refractive index are sufficiently small, the ray path $\Gamma$ can be approximated to be a straight line. These conditions hold for interferometric experiments in shock tunnels.
+
+Performing two experiments, one with the flow conditions of interest and one of the same experimental setup but with a vacuum, allows us to compute a ``phase difference'', \ie
+\begin{equation}\label{interferometer_equation}\index{interferometer equation}
+  \left( \frac{\Delta\phi}{2\pi} \right)_\text{flow} - \left( \frac{\Delta\phi}{2\pi} \right)_\text{vac} = \int_{\Gamma} \frac{1}{\lambda} \left( \eta_\text{flow} \left( \mathbf{x} \right) - \eta_\text{vac} \left( \mathbf{x} \right) \right) \, \dee \mathbf{x} \text{.}
+\end{equation}
+Notice that $\eta_\text{ref}$ has cancelled out. Calculating this phase difference essentially eliminates major phase differences caused by non-flatness of the test section windows and deviations of the window surfaces from parallel. Other spurious phase differences are filtered out by the fringe analysis technique described above.
+
+\cite[pg~154]{liepmann:roshko} state that, except for flows of high density, refractive index and density are linearly related according to the Gladstone-Dale formula\footnote{This implicitly assumes that the wavelength of the light source is far removed from any strong absorption transitions.}:
+\begin{equation}\label{GladstoneDale}\index{Gladstone-Dale formula}
+  \eta = 1 + \kappa \rho \text{,}
+\end{equation}
+where $\rho$ is the density and $\kappa$ is the \label{symbol_GladstoneDale}\index{Gladstone-Dale coefficient}Gladstone-Dale coefficient and is related to the flow conditions. Tables for $\kappa$ are readily found in the literature. It should be noted that in flows of high enthalpy, the composition of the flow may be non-uniform, meaning that $\kappa$ is not constant throughout the flow. For some test gases, however, it may be possible to make suitable approximations meaning that an assumption of constant $\kappa$ is valid. Firstly, it may be that $\kappa$ is insensitive to changes in flow composition, or secondly, that variations in $\kappa$ are small. For example, the Gladstone-Dale constant for air is insensitive to changes in flow composition, at least until temperatures of $5000$~K, since the Gladstone-Dale constants for dissociated oxygen and nitrogen do little to change the overall $\kappa$~\cite[pg~68]{merzkirch}.
+
+By inserting equation~\ref{GladstoneDale} into equation~\ref{interferometer_equation}, and recognising that the density in a vacuum is zero, we get
+\[
+  \left( \frac{\Delta\phi}{2\pi} \right)_\text{flow} - \left( \frac{\Delta\phi}{2\pi} \right)_\text{vac} = \int_{\Gamma} \frac{\kappa}{\lambda} \rho \left( \mathbf{x} \right) \, \dee \mathbf{x} \text{.}
+\]
+Here, $\rho$ without any subscripts is the density of the experimental flow.
+
+Determining $\frac{\kappa}{\lambda} \rho$ from the measurements $\left( \Delta\phi / 2\pi \right)_\text{flow} - \left( \Delta\phi / 2\pi \right)_\text{vac}$ is the inverse problem known as tomography. The remainder of this chapter will present the theory necessary for reconstructing $f\left( \mathbf{x} \right) = \frac{\kappa}{\lambda} \rho \left( \mathbf{x} \right)$, \ie parallel beam transmission tomography~\cite[ch~15]{williams:beck}.
+
+
+% % % % % % % % % % %
+%  Radon transform  %
+% % % % % % % % % % %
+\section{The Radon transform}\index{Radon transform}
+In order to perform analytical work involving tomography it is prudent to give an introduction to the Radon transform and the concept of projections. \cite{deans} provides a detailed look at the Radon transform: its history, usefulness, mathematical theory and common numerical methods. More practical detail can be found in~\cite{kak:slaney}.
+
+This section will cover the basics for working with the Radon transform on experimental phase data from shock tunnel interferometry. The theory here is presented in arbitrary dimension $n\ge 2$. There will, however, be particular examples and discussions for cases when $n=2$ and $n=3$.
+
+\begin{definition}[Radon transform]\label{symbol_RadonTransform}\index{Radon transform!definition}
+  Let $f: \mathbb{R}^n \rightarrow \mathbb{R}$ be a function on $\mathbb{R}^n$. Consider the hyperplane $h_{r, \boldsymbol{\omega}} \subset \mathbb{R}^n$ defined by \label{symbol_Hyperplane}$h_{r, \boldsymbol{\omega}} = \left\{ \mathbf{x} \ : \ \left| \mathbf{x} \cdot \boldsymbol{\omega} \right| = r ,\; \left\| \boldsymbol{\omega} \right\| = 1 ,\; r \ge 0 \right\}$.\footnote{\emph{See page~\pageref{hyperplane} for practical descriptions of hyperplanes in $\mathbb{R}^2$ and $\mathbb{R}^3$.}} The \emph{Radon transform} of $f$ along this hyperplane is defined by:
+  \begin{equation}
+    (\mathcal{R}f)(r, \boldsymbol{\omega}) = \int_{h_{r, \boldsymbol{\omega}}} f(\mathbf{x}) \, \dee \mathbf{x} \text{.}
+  \end{equation}
+\end{definition}
+$r$ can be considered the distance of the hyperplane $h_{r, \boldsymbol{\omega}}$ from the origin, and $\boldsymbol{\omega}$ is a unit vector perpendicular to $h_{r, \boldsymbol{\omega}}$. $\boldsymbol{\omega}$ contains information about the ``angle'' of the hyperplane. In $\mathbb{R}^2$ we can write $\boldsymbol{\omega}=(\cos\theta , \sin\theta )$, and in $\mathbb{R}^3$ we have $\boldsymbol{\omega}=( \sin\phi\cos\theta, \sin\phi\sin\theta, \cos\phi )$.
+
+For given values of $r$ and $\boldsymbol{\omega}$ we can define a function $P : \mathbb{R}^n \rightarrow \mathbb{R}$\label{symbol_projection}, called a \emph{ray projection}\index{ray projection}, where
+\begin{equation}\label{projection_equation}
+  P \left( r, \boldsymbol{\omega} \right) = \left( \mathcal{R} f \right) \left( r , \boldsymbol{\omega} \right) \text{.}
+\end{equation}
+In parts of this discussion $P \left( r, \boldsymbol{\omega} \right)$ will be represented as $P_{\boldsymbol{\omega}} \left( r \right)$ for convenience. In $\mathbb{R}^2$, the function $P_\theta = P_{\boldsymbol{\omega}}$\label{symbol_projections}, where $\boldsymbol{\omega} = \left( \cos\theta, \cos\theta\right)$, is herein referred to as the \emph{projection at angle $\theta$}, or simply a \emph{projection}\index{projection}, and $\theta$\label{symbol_projection_angle} is the \emph{angle of projection}. Similarly, $P_{\boldsymbol{\omega}}$ is a projection in $\mathbb{R}^3$, where $\boldsymbol{\omega}$ is defined by the two angles $\theta$ and $\phi$.
+
+A diagrammatic representation of the Radon transform is depicted in Figure~\ref{RadonT}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{RadonT.pdf}}
+  \caption{The Radon transform in $\mathbb{R}^2$.}\label{RadonT}
+\end{figure}
+
+In most experiments, measuring projections alone can be useful, for example shadowgraphs display intensity patterns corresponding to the shadow effects of light traversing regions of varying refractive index~\cite{merzkirch:gersten}, but will not directly provide us with information about our original function $f$, which is what we are often trying to determine. By inverting the Radon transform, $\mathcal{R}^{-1}$, we ought to be able to express $f$ in terms of $P$.
+\begin{theorem}[inverse Radon transform]\index{Radon transform!inverse}
+  The \emph{inverse Radon transform}, $\mathcal{R}^{-1}$, of a function $P ( r,\boldsymbol{\omega}) : \mathbb{R}^n \rightarrow \mathbb{R} $, is given by:
+  \[
+  \left( \mathcal{R}^{-1} P\right) \left( \mathbf{x} \right) = \frac{{\nabla^2}^{\left( \frac{n-1}{2} \right) }}{2(2\pi i)^{n-1}} \int_{\left\| \boldsymbol{\omega} \right\| = 1} P ( \left| \mathbf{x} \cdot \boldsymbol{\omega} \right| , \boldsymbol{\omega}) \, \dee \boldsymbol{\omega}
+  \]
+  where $i=\sqrt{-1}$ and $\nabla^2 = \sum_{i=1}^n \frac{\partial^2}{\partial x_i^2}$ is the \label{symbol_Laplacian}Laplacian.
+\end{theorem}
+In the case when $n$ is even we have fractional powers of $\nabla^2$. These exist, but the detail is unnecessary for the current study. The integration is performed over the surface of the unit ball in $\mathbb{R}^n$, \ie over the set $\left\{ \boldsymbol{\omega} : \left\| \boldsymbol{\omega} \right\| = 1 \right\}$.
+
+This formula, although providing a self-contained mathematical inversion, is problematic in its implementation in experimental situations. Solutions obtained through this formulation are unstable with respect to variations in the data gathered through the projections~\cite[pg~126]{deans}, meaning that errors in the data can be magnified significantly upon performing the inverse function. What follows is an overview of commonly used inversion techniques. The performance of these techniques vary depending on the nature of the field whose reconstruction is being attempted, and other factors such as noise in the projections.
+
+
+% % % % % % %
+%  Fourier  %
+% % % % % % %
+\section{Fourier slice method}\index{Fourier slice theorem}\label{section_Fourier}
+There is an interesting correlation between the Radon and Fourier transforms.\footnote{The $n$-dimensional \label{symbol_FourierTransform}\emph{Fourier transform}\index{Fourier transform}, $\mathcal{F}_n$, of a function $f:\mathbb{R}^n\rightarrow\mathbb{R}$ is defined as $\left( \mathcal{F}_n f \right) \left( \mathbf{k} \right) = \int_{\mathbb{R}^n} f \left( \mathbf{x} \right) e^{-2\pi i \mathbf{x} \cdot \mathbf{k}} \, \dee \mathbf{x}$. The $n$-dimensional \emph{inverse Fourier transform}\index{Fourier transform!inverse}, $\mathcal{F}^{-1}_n$, which satisfies $f \left( \mathbf{x} \right) = \left( \mathcal{F}^{-1}_n \left( \mathcal{F}_n f \right) \right) \left( \mathbf{x} \right)$, is simply $\left( \mathcal{F}^{-1}_n f \right) \left( \mathbf{x} \right) = \int_{\mathbb{R}^n} f \left( \mathbf{k} \right) e^{2\pi i \mathbf{k} \cdot \mathbf{x}} \, \dee \mathbf{k}$.}
+\begin{theorem}[Fourier slice theorem]
+  Suppose $P_{\boldsymbol{\omega}} \left( r \right)$ is the projection of a function $f \left( \mathbf{x} \right)$. Then:
+  \begin{equation}\label{FST}
+    \left( \mathcal{F}_1 P_{\boldsymbol{\omega}}\right) \left( r \right) = \left( \mathcal{F}_n f \right) ( \mathbf{x} ) \text{,}
+  \end{equation}
+  where there is an implied conversion between the rectangular and $\left( r, \boldsymbol{\omega} \right)$ coordinate systems in Fourier space.
+\end{theorem}
+This formula allows for easy recovery of $f$, since methods for performing $\mathcal{F}_1$ and $\mathcal{F}^{-1}_n$ are well documented.
+
+In $\mathbb{R}^2$, by setting $\boldsymbol{\omega} = \left( \cos\theta , \sin\theta \right)$, the Fourier slice theorem can be described geometrically as follows: \emph{the one dimensional Fourier transform of the projection at angle $\theta$ is the same as a slice at angle $\theta$ in the two dimensional Fourier transform plane of $f$}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.28\textwidth}{!}{\includegraphics{FourierS_1.pdf}}
+  \resizebox{0.35\textwidth}{!}{\includegraphics{FourierS_2.pdf}}
+  \resizebox{0.35\textwidth}{!}{\includegraphics{FourierS_3.pdf}}
+  \caption{The Fourier slice theorem, in $\mathbb{R}^2$}\label{FourierS}
+\end{figure}
+Figure~\ref{FourierS} shows a diagrammatic representation of how this operates. On the far left, a series of parallel rays, all at angle $\theta$, integrate through an object $f$ creating the projection $P_\theta$. This projection is reproduced in the upper middle graph. Next, a one dimensional Fourier transform is performed on this projection and shown in the lower middle graph, with the Real and Imaginary components. This one dimensional Fourier transform is then placed on the two dimensional Fourier plane at angle $\theta$ (note that the values of this plot extend perpendicular to the page). A number of other, unlabelled, slices are also shown here.
+
+In order to completely reconstruct the object $f$, one needs to have a complete set of projections, giving a complete set of slices, \ie for all angles in the interval $\left[ 0,\pi \right)$, represented by the shaded circle in the two dimensional Fourier plane on Figure~\ref{FourierS}. This then allows the two dimensional inverse Fourier transform to be performed, and hence reconstruct the function $f$.
+
+Application of this method, as described above, is known as the \label{symbol_DFM}\emph{Direct Fourier Method}\index{Direct Fourier Method} (DFM).
+
+The major drawback of the DFM is that the conversion between rectangular and polar coordinates, in Fourier space, can introduce numerical artifacts. This becomes less of a problem with larger numbers of low-noise projections, as interpolating between the two coordinate systems becomes more accurate with more sample points. In particular, the higher frequencies in any interpolation are more poorly resolved than the lower frequencies, due to the radial spreading of the slices in the two dimensional Fourier plane. In addition, as demonstrated by the shaded circle in Figure~\ref{FourierS}, frequencies outside of the maximum radius, $\max \left\{ r \right\}$, have no sample points with which to generate interpolated values.
+
+For the current study, another issue with the DFM is that it requires each projection to be defined at all values of the measurement domain. If there were ``holes'' in the data set then the Fourier transform would be incapable of distinguishing these holes from actual data (by ``hole'' it is meant that no data exists for a particular region). We would either have to collapse the holes, producing a ``squashed'' data set, or define a nominal value, perhaps $0$, for the holes. Either case will produce incorrect results in the Fourier transform stage since the Fourier transform assumes a complete data set. This requirement may be impossible to satisfy in experimental situations where an opaque object may cast a shadow on the projection measurements leaving portions of the projections undefined.
+
+\cite{morton_thesis} used the DFM for performing tomography on supersonic flows, in regions of the flows which were not obstructed by test models.
+
+
+
+% % % % % % % % % %
+%  Backprojection %
+% % % % % % % % % %
+\section{Backprojection methods}\label{section_backprojection}\index{backprojection}
+
+In the field of medical tomography the most popular inversion techniques are those based on \emph{backprojection}. This technique involves ``smearing'' the projections back along the ray path that created them~\cite{seger}.
+
+Backprojection directly addresses the major concern of the DFM, that is, the issue of resolution in the interpolation process. It does so by simply reformulating the Fourier Slice Theorem in terms of polar coordinates, thereby eliminating the need for conversion between polar and rectangular coordinates in Fourier space.
+
+The Fourier Slice Theorem states that, given the projection $P_\theta$, we can reconstruct the original function $f$ as:
+\begin{eqnarray*}
+  f \left( x,y \right) &=& \mathcal{F}_2^{-1} \left( \mathcal{F}_1 P_\theta \right)_{\left( r,\theta\right)\rightarrow \left( k_x,k_y\right)} \left( x,y\right) \\
+                       &=& \int_{-\infty}^\infty \int_{-\infty}^\infty \left( \int_{-\infty}^\infty P_\theta \left( \rho \right) e^{2\pi i r\rho} \, \dee \rho \right)_{\left( r,\theta\right) \rightarrow \left( k_x,k_y \right)}  e^{2\pi i \left( x k_x + y k_y \right)} \, \dee k_x \dee k_y \text{.}
+\end{eqnarray*}
+Making a change of variables in Fourier space, $k_x = r\cos\theta$ and $k_y = r\sin\theta$, $\dee k_x \dee k_y$ becomes $r \dee r \dee \theta$:
+\begin{eqnarray*}
+  f \left( x,y \right) &=& \int_0^{2\pi} \int_0^\infty r \left( \int_{-\infty}^\infty P_\theta \left( \rho \right) e^{2\pi i r\rho} \, \dee \rho \right) e^{2\pi i r\left( x\cos\theta +y\sin\theta \right)} \, \dee r \dee \theta \\
+                       &=& \int_0^{2\pi} \int_0^\infty r \left( \left( \mathcal{F}_1 P_\theta \right) \left( r \right) \right) e^{2\pi i r\left( x\cos\theta +y\sin\theta \right)} \, \dee r \dee \theta \text{.}
+\end{eqnarray*}
+The symmetry of polar coordinates, \ie the point $\left( r,\theta +\pi\right)$ is the same point as $\left( -r, \theta\right)$, allows us to further rewrite this as:
+\begin{equation}\label{backprojection_full}
+  f \left( x,y \right) = \int_0^{\pi} \int_{-\infty}^\infty \left| r\right| \left( \left( \mathcal{F}_1 P_\theta \right) \left( r \right) \right) e^{2\pi i r\left( x\cos\theta +y\sin\theta \right)} \, \dee r \dee \theta \text{.}
+\end{equation}
+
+Here we define a new operator $\mathcal{B}$\label{backprojection}, called the \emph{backprojection operator}\index{backprojection operator}, as
+\begin{equation*}
+  \left( \mathcal{B} g \right) \left( x,y\right) = \int_0^{\pi} g \left( x\cos\theta + y\sin\theta , \theta \right) \, \dee \theta \text{,}
+\end{equation*}
+where $g\left( r,\theta \right)$ is an expression of a function $g$ in polar coordinates. Mathematically, the backprojection operator is half the \emph{adjoint}\index{Radon transform!adjoint} of the Radon transform, \ie $2\mathcal{B} = \mathcal{R}^*$. \cite[pg~273]{bertero:boccacci} observe that the Radon transform integrates over all points along a given line, whereas the backprojection operator integrates over all lines through a given point.
+
+Utilising this new operator, and noting that the integration over $r$ is in fact an inverse Fourier transform, we can further simplify equation~\ref{backprojection_full} as
+\begin{equation}\label{fbp}
+  f \left( x,y \right) = \left( \mathcal{B} \mathcal{F}_1^{-1} \left( \left| r\right| \mathcal{F}_1 P_\theta \right) \right) \left( x,y \right) \text{.}
+\end{equation}
+Equation~\ref{fbp} is known as the \emph{filtered backprojection}\index{backprojection!filtered} of $P$. This description arises from noting that, firstly, a Fourier transform is performed on $P_\theta$, the result of which is then high pass filtered in Fourier space by multiplication with $\left| r \right|$, followed by an inverse Fourier transform, before applying the backprojection operator. In computational implementations, the ramp filter $\left| r \right|$ is often accompanied by low filtering operations depending upon the nature of the problem being investigated~\cite[\S{11.3}]{bertero:boccacci}. If filtering is applied before any Fourier transforms are computed, which may eliminate the need for performing any Fourier transforms at all, the process is called \emph{convolution backprojection}\index{backprojection!convolution}~\cite{kim:liaw}.
+
+Generally speaking, backprojection methods provide high quality results with less effort than the DFM. They can, however, be more prone to amplifying and introducing errors as a result of the numerical implementations~\cite{toft}.
+
+\cite{honma:ishihara:yoshimura:maeno:morioka} employ convolution backprojection in order to reconstruct various shock features in fluids. The flows studied were excellent candidates for this tomographic technique, given that there were no obstructions in the flows. Shock discontinuities were resolved sharply. 
+
+
+
+% % % % % %
+% Matrix  %
+% % % % % %
+\section{Matrix inversion}\label{section_matrix}
+The problem of tomographic inversion can often be reduced to inverting a matrix equation. \cite{balandin:ono} explain how doing so is often preferable for physicists, since it is often difficult to obtain more than a few angles of projection.
+
+What follows is a summary of this technique and some common implementations.
+
+\subsection{Parameterisation}\index{parameterisation}\label{parameterisation}
+To be able to perform any type of calculation using a computer the problem must be discretised/parameterised. Clearly there are many ways in which this can be done.
+
+Firstly, the measurement data, or ray projections, are collected as discrete data $p_i$, resulting from integration of some function $f$ along a ray path $\Gamma_i$, \ie
+\begin{equation}\label{ray_projection}\index{ray projection}
+  p_i = \int_{\Gamma_i} f(\mathbf{x}) \, \dee \mathbf{x} \text{,}
+\end{equation}
+as shown in Figure~\ref{projection_fig}.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.5\textwidth}{!}{\includegraphics{projection_fig.pdf}}
+  \caption{Example of projecting $f$ along $\Gamma_i$, producing the projection$p_i$.}\label{projection_fig}
+\end{figure}
+Note that, at this point, integration may be performed along arbitrary continuous ray paths as opposed to hyperplanes.
+
+Let us suppose that we can discretise our function, $f$, of interest. A logical way of doing this is to approximate $f$ as a weighted sum of known basis functions, $e_j$:
+\begin{equation}\label{weighted_sum}
+  f \approx \sum_j c_j e_j
+\end{equation}
+where the $c_j$ are constants. The choice of $e_j$ will depend on the nature of the problem. \cite{houwing:takayama:koremoto:hashimoto:faletic:gaston} showed how using different basis functions in an axisymmetric flow reconstruction produces vastly different results, and by pre-empting the nature of the flow and choosing basis functions accordingly, one can produce better results with much less computational effort.
+
+By inserting equation~\ref{weighted_sum} into equation~\ref{ray_projection} we get
+\[
+  p_i = \sum_j c_j \int_{\Gamma_i} e_j (\mathbf{x}) \, \dee \mathbf{x} \text{.}
+\]
+Now the problem has changed from one of determining the function $f$, to determining the value of the constants $c_j$, assuming that the ray paths $\Gamma_i$ are known.
+
+By considering a collection of measurements along different ray paths we can form a vector of ray projections $\mathbf{p}^T = \left( p_1 , p_2, \ldots , p_i , \ldots,p_N \right)$. Likewise, we can form a vector of constants $\mathbf{c}^T = \left( c_1, c_2, \ldots, c_j, \ldots, c_M \right)$. This allows us to rewrite the problem as a matrix equation:
+\begin{equation}\label{matrix_equation}
+  \mathbf{p} = A \mathbf{c}
+\end{equation}
+where $A$ is the $N \times M$ matrix of integrals defined by:
+\begin{equation}\label{matrix_integral}
+  A_{ij} = \int_{\Gamma_i} e_j (\mathbf{x}) \, \dee \mathbf{x} \text{.}
+\end{equation}
+There are many well known mathematical techniques available to invert equation~\ref{matrix_equation} and solve for $\mathbf{c}$, hence determining the original function $f$.
+
+The success of this technique relies on a number of factors. Clearly the experimental conditions, \ie quality and abundance of the data $p_i$, will play a role. Mathematically the other two important factors are the choice of basis functions $e_j$, knowledge about the ray paths $\Gamma_i$, and suitability of the particular matrix inversion algorithm to solving equation~\ref{matrix_equation}.
+
+Historically, this matrix method has not had widespread use due to the relatively large demands it places on computing resources, particularly memory and/or computing time. It is sometimes necessary to use a large number of basis functions to get meaningful results. The number of basis functions required may exceed the memory limitations of the average desktop computer, meaning that in the past this type of computation has been restricted to high performance workstations and supercomputers. Recently, however, the cheap price of high speed computer memory for desktop machines has enabled this type of computation to be implemented cheaply as a viable solution for particular experimental regimes.\footnote{The author was able to equip a personal desktop machine with 512MB of modern computer memory for well under A\$200 in late 2003.} With regards to computing time, the large number of calculations involved for the ray-tracing and for the matrix inversion puts further restrictions on performing this type of calculation. In the past, even high performance workstations would have been too slow.
+
+
+\subsection{Basis functions}\index{basis functions}
+Without loss of generality we can choose the functions $e_j$ to be basis functions defined on the same domain as $f$, \ie there is no gain for adding more functions if they do not intersect the region of interest. Some of the more common choices for these basis functions are discussed here.
+
+
+\subsubsection{Block parameterisation}\index{parameterisation!block}
+One of the most practical parameterisations involves subdividing the region of interest into cells. Figure~\ref{blocks} shows an example of how this can be done.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.4\textwidth}{!}{\includegraphics{blocks1.pdf}}
+  \resizebox{0.4\textwidth}{!}{\includegraphics{blocks2.pdf}}
+  \caption{One possible block parameterisation of an object in $\mathbb{R}^2$.}\label{blocks}
+\end{figure}
+The size, $M$, of the coefficient vector, $\mathbf{c}$, is the number of cells in this parameterisation. These cells can be structured, such as a rectangular grid, or unstructured, such as a tetrahedral grid~\cite{sambridge:gudmundsson}. In either case there are many ways in which we could define a basis:
+\[
+e_j (\mathbf{x}) =
+\begin{cases}
+  k_j\left( \mathbf{x} \right) & \mathbf{x}\in \text{cell } j \\
+                 0             & \mathbf{x}\notin \text{cell } j
+\end{cases}
+\]
+where $k_j$ is a function of the $j$-th cell only. For example, a simple function is $k_j = 1$. Or, more practically, $k_j$ can be a function of the volume of the $j$-th cell, $k_j = V_j^{-{1/2}}$. Using this function for $k_j$ make these particular $e_j$ an orthonormal basis on particular sets. However, we need not keep $k_j$ constant over the $j$-th cell, it may be a function of $\mathbf{x}$ inside the cell.
+
+In the case that $k_j$ is constant for the $j$-th cell, the integral in equation~\ref{matrix_integral} reduces to the product of $k_j$ with the length of the ray through the $j$-th cell, making computations trivial.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.2\textwidth}{!}{\includegraphics{ray_length.pdf}}
+  \caption{$A_{ij}$ is the length of the intersection between the $i$-th ray with cell $j$.}\label{ray_length}
+\end{figure}
+See Figure~\ref{ray_length} for an example of ray-tracing where $k_j = 1$.\footnote{In an interferometric experiment the function $f$ is the refractive index of the medium. The matrix element $A_{ij}$ then becomes the optical path length of ray $i$ through the $j$-th cell. Similarly, for an absorption experiment, $f$ is the absorptivity of the medium and $A_{ij}$ is the amount of absorption experienced by the $i$-th ray as it traverses the $j$-th cell.}
+
+With this type of basis, visualisation is simple since the grid can be directly displayed with a myriad of existing computer packages.
+
+
+\subsubsection{Ray-tracing}\label{rt1}\index{ray-tracing}
+It is often feasible, with good accuracy, to approximate the ray paths $\Gamma_i$ by straight lines. Human x-ray imaging is one such situation. Cases where the rays traverse curved paths include large scale seismic and interstellar tomography~\cite{nolet}. In both of these cases the mediums in question vary considerably over the large distances involved. Such cases require specialised ray-tracing methods in order to calculate the integrals of $e_j$~\cite{hilst:widiyantoro:engdahl}.
+
+The current project considers only straight parallel rays. On a digital recording medium, each pixel can be considered to have measured the projection along either a single thin ray, or the projection along a collection of rays which make up a straight ``tube'' (see Figure~\ref{rays}).
+\begin{figure}[h]
+  \centering
+  \resizebox{0.666\textwidth}{!}{\includegraphics{rays.pdf}}
+  \caption{Ray-tracing with a single thin ray and a ray ``tube''.}\label{rays}
+\end{figure}
+Clearly, the single thin ray method is easier to implement and requires fewer calculations. However, the tube concept more accurately depicts the way that the rays are recorded, in that each pixel records the integrated sum of a collection of rays.
+
+\subsubsection{Polynomials}\index{parameterisation!polynomial}
+\cite{zhao:cha} use spherical harmonics, as basis functions, to reconstruct the two dimensional temperature distributions in a subsonic flow that contains an opaque object. These types of polynomials are the most common employed as they are often used for problems involving spherical symmetry. We could expand the function $f$ as a sum of spherical harmonics in $\mathbb{R}^3$, for example:
+\begin{equation}\label{spherical_harmonics}
+  f \left( r, \theta, \phi \right) = \sum_{i=0}^I \sum_{j=0}^J \sum_{k=-j}^j c_{ijk} T_i (r) P_j^k \left( \cos\theta \right) e^{ik\phi}
+\end{equation}
+where $c_{ijk}$ are unknown constants, $T_i$ are polynomial functions such as as Tchebycheff polynomials,\footnote{The function $T_i : ( 0,1 ) \rightarrow \mathbb{R}$ defined by $T_i (x) = \cos \left( i \arccos x \right)$ is one example of a \emph{Tchebycheff polynomial of degree $i$}.} and $P_j^k$ are the associated Legendre polynomials.\footnote{The function $P_j^k : \mathbb{R} \rightarrow \mathbb{R}$ defined by $P_j^k (x) = \left( 1 - x^2 \right)^{\frac{k}{2}} \frac{\dee^k}{\dee x^k} \left( \frac{1}{2^j j!}\frac{\dee^j}{\dee x^j} \left( x^2 - 1 \right)^j \right)$ is called the \emph{associated Legendre polynomial of degree $j$ and order $k$}.}
+
+The application of this basis requires substituting equation~\ref{spherical_harmonics} into equation~\ref{matrix_integral}, making the appropriate switch from $i$-notation to $ijk$-notation. This process can be computationally expensive, given the intense floating point arithmetic involved. The upside, however, is that in practice only a few basis functions are required in order to achieve meaningful results (\eg \cite{dziewonski} used values of $I=4$ and $J=6$ resulting in 245 unknowns, as opposed to 291,600 unknowns in the block parameterisation used by \cite{hilst:widiyantoro:engdahl} for the same problem).
+
+\cite{timmerman:watt} and~\cite{warr} used Fourier-Bessel expansions in their reconstructions.
+
+
+\section{Abel transform}\index{Abel transform}
+In the case of an axisymmetric scenario in $\mathbb{R}^3$, our function $f$ can be written in two variables, that is equation~\ref{ray_projection} can be restated as
+\[
+  p \left( y, z \right) = \int_{-\infty}^\infty f \left( \sqrt{x^2 + y^2} , z \right) \, \dee x \text{,}
+\]
+where the choice to set the $xy$-plane as the plane of circular symmetry is arbitrary. If we make a change of variables by setting $r=\sqrt{x^2 + y^2}$, we get
+\begin{equation}\label{pre_abel}
+  p \left( y, z \right) = \int_y^\infty \frac{r}{\sqrt{r^2 - y^2}} f \left( r , z \right) \, \dee r \text{,}
+\end{equation}
+which is the \emph{Abel transform} of $\frac{1}{2} f_z$.\footnote{The notation $f_z$ means that the variable $z$ is considered a constant in this case.} From \cite[pg~262]{bracewell}, the Abel transform $\mathcal{A}$ of an arbitrary function $g \left( r\right)$ is defined as:
+\[
+\left( \mathcal{A} g \right) \left( y \right) = 2 \int_y^\infty \frac{r}{\sqrt{r^2 - y^2}} g \left( r \right)  \, \dee r
+\]
+This allows us to rewrite equation~\ref{pre_abel} as
+\begin{equation}\label{Abel}
+  p \left( y, z \right) = \frac{1}{2} \left( \mathcal{A} f_z \right) \left( y \right) \text{.}
+\end{equation}
+We can solve equation~\ref{Abel} for $f$ by applying the inverse Abel transform, \ie $f = 2 \mathcal{A}^{-1} p$.
+
+One way of easily finding $\mathcal{A}^{-1}$ is, as in \S\ref{parameterisation}, approximating $f$ by a sum of known basis functions, $f \left( r, z \right) = \sum_j c_j \left( z \right) e_j \left( r, z \right)$. Inserting this into equation~\ref{Abel}, and noting that the Abel transform is linear, gives us
+\[
+p \left( y, z \right) = \frac{1}{2} \sum_i c_j \left(\mathcal{A} e_j \right) \left( y, z \right) \text{.}
+\]
+
+Some problems are well suited to choosing basis functions $e_j$ whose Abel transforms are known. Such a choice of basis functions makes solving for $f$ a trivial matter. We have a series of simultaneous equations where the $\mathcal{A} e_j$ are known and the $p$ are known data values, so we only need to solve for the $c_j$ constants. \cite{houwing:takayama:koremoto:hashimoto:faletic:gaston} use a numerical fitting algorithm to facilitate the choice of $e_j$ and solve for the subsequent values of $c_j$ that produce a solution.
+
+
+
+% % % % % %
+%  Other  %
+% % % % % %
+\section{Other inversion methods}\label{other_methods}
+Many other techniques have been developed for solving the tomographic problem. Given that this study aims to compare the DFM, which has been employed in~\cite{morton_thesis}, directly with the matrix inversion technique, other major techniques related to tomography in a shock tunnel will only briefly be touched upon in this section. \cite[Table~15.1]{williams:beck} nicely summarises the various tomographic applications, techniques, and reconstruction methods. The details of these techniques, including derivations of projection and reconstruction formulas, can be found in~\cite{kak:slaney}.
+
+
+\subsection{Fan projections}\index{projection!fan}
+The tomographic methods discussed above relate to parallel ray transmission tomography (with the exception of the matrix methods, which can be used with any sort of ray path). Common in many types of tomographic diagnostics is the notion of \emph{fan projection}, where a number of paths of integration all emanate from a single point source, then traverse different directions to form a fan-like pattern in the ray paths. Figure~\ref{fan_projections} shows the difference between parallel ray tomography and fan projection tomography.
+\begin{figure}[h]
+  \centering
+  \subfigure[parallel rays]{\resizebox{0.4\textwidth}{!}{\includegraphics{fan_straight.pdf}}} \ \subfigure[fan rays]{\resizebox{0.4\textwidth}{!}{\includegraphics{fan_fans.pdf}}}
+  \caption{Different arrangements of ray paths.}\label{fan_projections}
+\end{figure}
+The benefit of using such an experimental arrangement is that, for measurement devices which rotate about a subject, data may be more quickly gathered in a single measurement.
+
+
+\subsection{Additional physics}
+Tomographic methods have been developed for specific cases where additional physical properties can enhance the reconstruction process. Such cases include electrical capacitance tomography~\cite{yang:spink:york:mccann}, and the vector tomography of plasmas~\cite{howard_vec}. In both of these cases, the physics of electromagnetism provides additional constraints and equations. Hence high quality reconstructions are often possible from a small number of projections~\cite{warr}.
+
+
+\subsection{Vector tomography}\index{tomography!vector}
+Plasma diagnostics is the largest application of vector tomography. With limited probe and visual access to some plasmas, tomographic methods are necessary for determining a range of flow properties. In particular, velocity and magnetic fields can be reconstructed, using carefully derived inversion formulas, from a limited number of projections~\cite{howard_vec}.
+
+
+\subsection{Wavelets}\index{tomography!wavelet}
+One of the more recent advances in tomography is the employment of \emph{wavelets} and the wavelet transform to perform tomographic inversions~\cite{peyrin:zaim:goutte,bhatia:karl:willsky}. Although this field is still young, wavelets have enabled considerable advances in other areas of image analysis. Their direct application to experimental tomography is yet to gain ground, but the promise of enhanced resolutions with lower computational demands and limited projections make this an exciting field.
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

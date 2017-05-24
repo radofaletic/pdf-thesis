@@ -1,0 +1,245 @@
+%%
+%% experimental.tex
+%%
+
+
+% % % % % % % % % % % % %
+%  chapter introduction %
+% % % % % % % % % % % % %
+\chapter{Experimental results}\label{chapter_experimental}\index{experimental results}
+
+The measurements presented in this chapter are all from finite fringe interferograms of hypersonic shock layer flows. The experimental method is well described in~\cite{boyce_thesis,morton_thesis}.
+
+Throughout this chapter, the effectiveness of the MI-RLS will be compared with the DFM. The DFM has proven a good reconstruction technique for hypersonic flows~\cite{morton:houwing:boyce:bone}, so by comparing the MI-RLS results with the DFM results we are able to demonstrate its effectiveness at reconstructing flow structures and density values.
+
+By necessity, the original phase images used in this chapter have had to be reduced in resolution in order to lower the memory requirements of the MI-RLS to a workable level. The DFM, however, is capable of working with high resolutions without the need for large amounts of computer memory or computing time. In all results, reconstruction calculations have been performed with the highest resolutions possible with the available computing resources (Appendix~\ref{computing_details}). Although this contradicts the desire to compare methods on equal terms, it should be recognised that both methods are not equally capable in all aspects of flow reconstruction, and by utilising different resolutions we are able to demonstrate this.
+
+Reconstructions have been converted to density through the Gladstone-Dale formula, equation~\ref{GladstoneDale}.
+
+
+% % % % % % % %
+%  hemisphere %
+% % % % % % % %
+\section{\emph{hemisphere}}\label{hemisphere_sect}\index{hemisphere}
+\cite{houwing:takayama:koremoto:hashimoto:faletic:gaston} performed double exposure holographic interferometry experiments on a hemisphere in a free piston shock tunnel. Figure~\ref{sphere_interferogram} shows the original interferogram, where the model is a cylinder which has had one end spherically blunted to produce a hemisphere.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{sphere.pdf}}
+  \caption{Interferogram of hypersonic flow over a hemisphere.}\label{sphere_interferogram}
+\end{figure}
+In order to generate a phase image, the region in the red rectangle was processed, as described in \S\ref{interferometry_sect}, then mirrored vertically (since the flow is axisymmetric).
+
+Partially dissociated air was used as the test gas, and the freestream flow conditions are given in Table~\ref{sphere_conditions}, with uncertainties of $\pm 5 \%$:
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|l|}\hline
+    specific total enthalpy & $4.78$~MJ/kg \\ \hline
+    speed                   & $2.75$~km/s \\ \hline
+    density                 & $0.02$~kg/m$^3$ \\ \hline
+    static pressure         & $2.26$~kPa \\ \hline
+    static temperature      & $387$~K \\ \hline
+  \end{tabular}
+  \caption{Freestream conditions for the \emph{hemisphere} experiment.}\label{sphere_conditions}
+\end{table}
+The light source used for the interferometry was from a Ruby laser with a wavelength of $694.3$~nm. The Gladstone-Dale coefficient for these conditions is $2.25\times 10^{-4}$~m$^3$kg$^{-1}$~\cite[pg~68]{merzkirch}. This assumption of a constant value for the Gladstone-Dale coefficient is valid, as the conditions discussed in \S\ref{interferometry_sect}, regarding this constant for air, are valid because of the low enthalpy of the flow and the absence of strong absorption lines near the wavelength of the light source.
+
+In order to apply the DFM and MI-RLS reconstruction techniques, a finite number of projections need to be given, whereas only one projection was recorded for this experiment since it is axisymmetric. To use these data in the DFM and MI-RLS, this one projection was duplicated sixteen times, each corresponding to angles of projection separated by $11.25^\circ$. Also, each projection needed to be reduced to be able to perform calculations.
+
+Before the DFM could be performed, two alterations needed to be made to the projection. Firstly, its resolution needed to be reduced to one quarter of its original size, otherwise the interpolation process took unacceptably long to complete (several hours for a single slice). Secondly, recognising that the DFM cannot deal with opaque objects, all slices on the left hand side of the projection which included the shadow of the hemisphere were not included in the calculation. The projection with these alterations applied is shown in Figure~\ref{sphere_projection_fft}. The DFM will be performed on the coloured area.
+\begin{figure}[H]
+  \centering
+  \subfigure[$\frac{1}{4}$ resolution.]{\resizebox{0.48\textwidth}{!}{\includegraphics{sphere_145.pdf}}\label{sphere_projection_fft}} \quad \subfigure[$\frac{1}{16}$ resolution.]{\resizebox{0.47\textwidth}{!}{\includegraphics{sphere_037.pdf}}\label{sphere_projection_inv}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{sphere_phase_legend.pdf}}}
+  \caption{Phase images.}\label{sphere_unwrapped}
+\end{figure}
+
+The MI-RLS is fully capable of working with projections containing shadows, so there was no need to remove those vertical slices with shadows from the hemisphere. However, given the memory requirements, the resolution needed to be reduced to one sixteenth of its original size, shown in Figure~\ref{sphere_projection_inv}. Another way of achieving the same result without reducing the resolution of the projection data would be to ray-trace the full number of projection data through the grid, resulting in a highly over-determined system. However, since the cross sectional density of rays would be far greater than the density of grid cells, the effect would have been that large groups of rays would trace through mostly the same grid cells, in effect averaging the results. Since it was quicker to apply this averaging before the ray-tracing, the decision was made to  reduce the resolution of the original projection image.
+
+
+\subsection{Reconstructions}\index{hemisphere!reconstructions}\label{ssphere_recon}
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM]{\resizebox{0.425\textwidth}{!}{\includegraphics{sphere3d_fft.pdf}}\label{sphere_fft}} \ \subfigure[MI-RLS]{\resizebox{0.525\textwidth}{!}{\includegraphics{sphere3d_inv.pdf}}\label{sphere_inv}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{sphere_density_legend.pdf}}}
+  \caption{Reconstructions of flow over a hemisphere.}\label{sphere_reconstructions}
+\end{figure}
+Figure~\ref{sphere_fft} shows the high resolution DFM reconstruction, and Figure~\ref{sphere_inv} shows the lower resolution MI-RLS reconstruction. Both images are in the perspective view, although only two planes are shown. Due to time constraints on the APAC supercomputer facilities, no reconstruction was made with the MI-RLS$_\text{s}$.
+
+As is apparent from the images in Figure~\ref{sphere_reconstructions}, the MI-RLS has a significant advantage over the DFM in resolving flow features around the hemisphere body.
+
+One interesting feature of the DFM reconstruction is that perpendicular to the tip of the hemisphere there seems to be a narrow strip of higher density gas.
+
+For each reconstruction, Figures~\ref{sphere_fft_slice} and~\ref{sphere_inv_slice} display a slice $1$~mm in front of the hemisphere.
+\begin{figure}[h]
+  \centering
+  \subfigure[DFM]{\resizebox{0.475\textwidth}{!}{\includegraphics{sphere_slice_fft.pdf}}\label{sphere_fft_slice}} \quad \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{sphere_slice_inv.pdf}}\label{sphere_inv_slice}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{sphere_density_legend.pdf}}}
+  \caption{Slices $1$~mm in front of the hemisphere.}\label{sphere_slices}
+\end{figure}
+The slice from the DFM reconstruction shows how noise in the original image has translated to circular bands in to the reconstruction. In fully three dimensional cases, as was shown in Chapter~\ref{chapter_phantoms3d}, random noise tends to be absorbed by the DFM. However, in this axisymmetric case, the same noise appears on each of the $16$ projections, meaning that the noise does not appear random to the reconstruction technique. In addition to this is the fact that the original phase projection is vertically symmetrical, which provides further, false, reinforcement to the reconstruction that the noisy features are legitimate data measurements.
+
+The MI-RLS reconstruction, on the other hand, does not exhibit the same circular patterns. There are two reasons for this. Firstly, the projection image used for the MI-RLS has been reduced in resolution, and so a lot of the noise has been absorbed through averaging. Secondly, even though a particular noise component may appear on each projection, this may still produce inconsistent systems of equations in the MI-RLS matrix, which in turns leads to an insignificant degree of noise being smeared through the solution which results in a dampening regularisation.
+
+The MI-RLS solution was obtained after $1,000$ iterations\footnote{Due to limited computing time available, the number of iterations was given an upper limit of $1,000$.} of the LSQR solver, and the resolution of the grid used was $37\times 66\times 66$.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{sphere_convergence.pdf}}
+  \caption{$\left\| A \mathbf{c} - \mathbf{b} \right\|$ demonstrating convergence of the solution for the hemisphere.}\label{sphere_inv_conv}
+\end{figure}
+Figure~\ref{sphere_inv_conv} shows that the residual has dropped some $12$ orders of magnitude, which is more than acceptable for numerical problems of this magnitude.
+
+
+\subsection{Analysis}\label{sphere_analysis}
+With no exact models to compare the reconstructions with, it is not possible to attribute an $L_2$ measure to them, nor to create difference maps. However, as stated in the beginning of this chapter, the main purpose of reconstruction is to compare the MI-RLS directly with the DFM.
+
+As we have seen from the images in \S\ref{ssphere_recon}, the MI-RLS is able to produce results not attainable through the DFM.
+
+Figure~\ref{sphere_cut} shows the density of a diagonal cut through each of the images in Figure~\ref{sphere_slices}.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{sphere_cut.pdf}}
+  \caption{Diagonal cuts through the images in Figure~\ref{sphere_slices}.}\label{sphere_cut}
+\end{figure}
+If we disregard the large oscillations at the centre of DFM cut, which are manifested in Figure~\ref{sphere_fft} as a jet along the centreline perpendicular to the hemisphere tip, we see that the amplitude of the MI-RLS is slightly larger than for the DFM.
+
+The results of~\cite{houwing:takayama:koremoto:hashimoto:faletic:gaston} suggest two relevant properties of the shock layer. Firstly, that there is a discontinuity between freestream and shocked gas which is dramatic, almost an order of magnitude. Secondly, behind the shock front and directly in front of the hemisphere, the density shows a relatively\linebreak smooth variation.
+
+The DFM demonstrates a discontinuous jump, of the correct order, between the freestream and shock layer. However, directly in front of the hemisphere the reconstruction displays large oscillations (shown in the centre of the cut).
+
+The noise on the MI-RLS cut has smaller variations than those on the DFM cut, and the variation in density around the front of the hemisphere is less noticeable. However, if higher resolution data were to be used in this reconstruction, it is not apparent whether the density variations would develop more like those produced by the DFM, or if they would remain subdued.
+
+The discontinuity of the shock layer interface, for the MI-RLS, does not seem to be as well resolved as for the DFM. No doubt higher resolution data and grid structure would sharpen this discontinuity, as demonstrated in Chapter~\ref{chapter_phantoms3d} for the \emph{Stark} phantom. Notice also that at the shock layer interface the DFM is sharper than the MI-RLS.
+
+
+% % % % % % % % %
+%  hyperboloid  %
+% % % % % % % % %
+\section{\emph{hyperboloid}}\label{hyperboloid_sect}\index{hyperboloid}
+The model used in~\cite{boyce_paper} is a \emph{hyperboloid} which approximates the front $0.8$~m of the \emph{HERMES} aerospace vehicle~\cite{boyce_thesis}.\footnote{The experimental data, along with the interferometric and phase images, are used with permission of Russell Boyce~\cite{boyce_paper}.} It is a simple axisymmetric shape depicting the nose of this vehicle. The interferometric measurements taken of this model in ANU's T3 free piston shock tunnel involved the model being inclined at an angle of $15^\circ$ to the centre axis, and rotated at steps of $15^\circ$ about the centre line of the flow.
+\begin{figure}[h]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\includegraphics{T3_hyperboloid.pdf}}
+  \caption{\emph{hyperboloid} model.}\label{hyperboloid}
+\end{figure}
+Figure~\ref{hyperboloid} shows a diagrammatic representation of this model in its experimental situation.
+
+Freestream flow conditions for the argon test gas are shown in Table~\ref{T3_flow_conditions}. The light source was from a dye laser with wavelength $589.1$~nm. These conditions have a Gladstone-Dale coefficient of $1.58\times 10^{-4}$~m$^3$kg$^{-1}$. This assumes that there is no ionisation, and that the Gladstone-Dale coefficient of Argon is not a strong function of temperature in the shock layer. This is a valid assumption provided the enthalpy is low and the wavelength of the laser is sufficiently far from Argon absorption lines. These conditions are satisfied in Boyce's experiments for the Argon gas test case. Hence a constant value of the Gladstone-Dale coefficient is used here.
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|l|}\hline
+    Mach number        & $13.06 \pm 2\%$ \\ \hline
+    speed              & $2.596 \pm 2\%$~km/s \\ \hline
+    density            & $2.8800\times 10^{-2} \pm 7\%$~kg/m$^3$ \\ \hline
+    static pressure    & $680.0\pm 8\%$~kPa \\ \hline
+    static temperature & $113.6 \pm 1\%$~K \\ \hline
+  \end{tabular}
+  \caption{Freestream conditions for the \emph{hyperboloid} experiment.}\label{T3_flow_conditions}
+\end{table}
+
+The interferogram in Figure~\ref{hyperboloid_interferogram} was taken for the $0^\circ$ rotation measurement, using a Mach-Zehnder interferometer.
+\begin{figure}[H]
+  \centering
+  \resizebox{0.725\textwidth}{!}{\includegraphics{T3.pdf}}
+  \caption{Interferogram of flow over \emph{hyperboloid} model, $15^\circ$ angle of attack.}\label{hyperboloid_interferogram}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \ \\
+  \ \\
+  \subfigure[Full resolution.]{\resizebox{0.475\textwidth}{!}{\includegraphics{T3_projections.pdf}}\label{T3_projections}} \quad \subfigure[$\frac{1}{4}$ resolution.]{\resizebox{0.475\textwidth}{!}{\includegraphics{T3_projections_025.pdf}}\label{T3_projections_25}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{T3_phase_legend.pdf}}}
+  \caption{Phase images for \emph{hyperboloid} at $0^\circ$ rotation.}\label{T3_phase_maps}
+\end{figure}
+
+Seven separate measurements were taken from $0^\circ$ to $90^\circ$, at $15^\circ$ intervals. However, since the model itself is axisymmetric, any measurements taken from angles $90^\circ$ to $180^\circ$ would simply be vertical reflections of those measurements from $0^\circ$ to $90^\circ$. So, we are able to duplicate some of the T3 measurements in order to provide a full rotation of the projections. Table~\ref{T3_angles} shows this relationship.
+\begin{table}[h]
+  \centering
+  \begin{tabular}{cc}
+    \small
+    \begin{tabular}{|c|c|}\hline
+      projection angle & measurement \\ \hline\hline
+      $0^\circ$      & T3 measurement \\ \hline
+      $15^\circ$     & T3 measurement \\ \hline
+      $30^\circ$     & T3 measurement \\ \hline
+      $45^\circ$     & T3 measurement \\ \hline
+      $60^\circ$     & T3 measurement \\ \hline
+      $75^\circ$     & T3 measurement \\ \hline
+    \end{tabular}
+    &
+    \small
+    \begin{tabular}{|c|c|}\hline
+      projection angle & measurement \\ \hline\hline
+      $90^\circ$     & T3 measurement \\ \hline
+      $105^\circ$    & reflection of $75^\circ$ rotation \\ \hline
+      $120^\circ$    & reflection of $60^\circ$ rotation \\ \hline
+      $135^\circ$    & reflection of $45^\circ$ rotation \\ \hline
+      $150^\circ$    & reflection of $30^\circ$ rotation \\ \hline
+      $165^\circ$    & reflection of $15^\circ$ rotation \\ \hline
+    \end{tabular}
+  \end{tabular}
+  \caption{Projection angles for the \emph{hyperboloid} experiment.}\label{T3_angles}
+\end{table}
+
+By again using the fringe analysis technique, phase maps were produced as\linebreak shown in Figure~\ref{T3_projections} (this image shows the phase for the $0^\circ$ angle of projection, the other angles have not been shown). The full resolution of these images was used in the DFM reconstruction, noting that we are only able to perform the DFM to the right of the \emph{hyperboloid} model as shown by the coloured region. In order to perform the MI-RLS reconstruction, however, the resolution needed to be reduced to one quarter of its original value, for the same reasons as given in \S\ref{hemisphere_sect} for reconstruction of the \emph{hemisphere}, the result of which is shown in Figure~\ref{T3_projections_25}.
+
+
+\subsection{Reconstructions}\label{T3_recons}\index{hyperboloid!reconstructions}
+The reconstructions for DFM, MI-RLS, and MI-RLS$_\text{s}$ are shown in Figure~\ref{T3_reconstructions} in three dimensional perspective format, with the same colour scale used in each image. Note that in Figure~\ref{T3_inv}, the outline of the \emph{hyperboloid} body has been omitted since it caused the visualisation programme to display some artifacts which obscured the more important features of the reconstruction~\cite{MayaVi}.
+\begin{figure}[H]
+  \centering
+  \subfigure[DFM]{\resizebox{0.425\textwidth}{!}{\includegraphics{T33d_fft.pdf}}\label{T3_fft}} \\
+  \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{T33d_inv.pdf}}\label{T3_inv}} \ \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.475\textwidth}{!}{\includegraphics{T33d_invs.pdf}}\label{T3_invs}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{T3_density_legend.pdf}}}
+  \caption{Reconstructions of flow over \emph{hyperboloid}.}\label{T3_reconstructions}
+\end{figure}
+
+The MI-RLS reconstruction converged in $793$ iterations, whilst the MI-RLS$_\text{s}$ reconstruction reached the iteration limit of $1,000$. Figure~\ref{T3_conv_s} shows that the residual, for the MI-RLS$_\text{s}$ reconstruction, has reached an asymptote after 200 iterations, having not even dropped three orders of magnitude. Having reached this point, and the LSQR routine not considering it as being converged, points to the possibility that the solution is oscillating in the vicinity of a local minimum.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{T3_convergence_s.pdf}}
+  \caption{$\left\| A \mathbf{c} - \mathbf{b} \right\|$ demonstrating convergence of the MI-RLS$_\text{s}$ solution for the \emph{hyperboloid}.}\label{T3_conv_s}
+\end{figure}
+
+Most dramatic of these reconstructions is the MI-RLS (which uses a grid of dimensions $25\times 80\times 80$). It displays parallel streaks running along the direction of flow. The error analysis in Chapter~\ref{chapter_phantoms3d} demonstrates similar streaking patterns in the reconstructions of noisy projections. It is interesting to note that the original phase images in Figure~\ref{T3_phase_maps} display little or no random noise. They clearly, however, show non-uniform regions in the freestream, indicating either a non-uniformity in the flow, or the inclusion of drivers gas as a contaminant. Some of the phase images of other angles of projection (not shown) display similar features, which demonstrates the difficulty in obtaining repeatable measurements under particular experimental conditions. Clearly, the inclusion of such artifacts in the phase images are random in nature, and hence may be considered to be broad error features. 
+
+\begin{figure}[H]
+  \centering
+  \subfigure[DFM]{\resizebox{0.475\textwidth}{!}{\includegraphics{T3_slice_fft.pdf}}\label{T3_fft_slice}} \\
+  \subfigure[MI-RLS]{\resizebox{0.475\textwidth}{!}{\includegraphics{T3_slice_inv.pdf}}\label{T3_inv_slice}} \ \subfigure[MI-RLS$_\text{s}$]{\resizebox{0.475\textwidth}{!}{\includegraphics{T3_slice_invs.pdf}}\label{T3_invs_slice}} \\
+  \subfigure{\resizebox{0.75\textwidth}{!}{\includegraphics{T3_density_legend.pdf}}}
+  \caption{Slices $1$~mm in front of the \emph{hyperboloid} model.}\label{T3_slices}
+\end{figure}
+Examining the slices of each reconstruction that lies $1$~mm in front of the \emph{hyperboloid} model, which are shown in Figure~\ref{T3_slices}, we again see the streaking pattern in the MI-RLS reconstruction in Figure~\ref{T3_inv_slice}. There are the same number of horizontal streaks on this slice as there are streaks in the vertical cut plane in Figure~\ref{T3_inv} (the vertical streak pattern is too ambiguous to count the number of streaks).
+
+Visually, the DFM and MI-RLS$_\text{s}$ reconstruction slices in Figures~\ref{T3_fft_slice} and~\ref{T3_invs_slice} show some agreement in the resolution of structural details. All three reconstructions show features towards the outer edges of the flow, where there should be non-varying freestream conditions. A closer look at the phase maps in Figure~\ref{T3_phase_maps} shows non-uniform regions in the freestream. Phase maps for the other angles contained similar features, although those images are not shown.
+
+
+\subsection{Analysis}
+The observations made in \S\ref{T3_recons} reveal some weaknesses in the current MI-RLS algorithm, however adding a smoothing regularisation in MI-RLS$_\text{s}$ compensates for these errors, just as it is able to absorb experimental noise as was shown in Chapter~\ref{chapter_phantoms3d}. We can make quantitative comparisons between the reconstructions by taking a diagonal cut through each of the images in Figure~\ref{T3_slices}, from bottom-left to top-right. A graph of the amplitude along each cut is shown in Figure~\ref{T3_cut}.
+\begin{figure}[h]
+  \centering
+  \resizebox{\textwidth}{!}{\includegraphics{T3_cut.pdf}}
+  \caption{Diagonal cuts through the images in Figure~\ref{T3_slices}.}\label{T3_cut}
+\end{figure}
+
+The green plot representing the cut through the DFM slice does not exhibit the erroneous oscillations at the middle, as were present in Figure~\ref{sphere_slices} for the \emph{hemisphere}.
+
+Wild oscillations are evident in the MI-RLS cut. The peaks of these oscillations, through the shock layer, reach values approximately equal to those of the DFM. As discussed above, variations in repeatability of the flow present themselves as error to the MI-RLS reconstruction. Hence, these oscillations are artifacts of the MI-RLS technique in the presence of noisy data.
+
+With the introduction of smoothing, the MI-RLS$_\text{s}$ seems to have eliminated the wild oscillations, although these have now been replaced with large scale, smaller amplitude, oscillations. These variations do not align with any of the features of the DFM cut, suggesting they are purely artifacts of the MI-RLS$_\text{s}$. The overall structure, however, has been resolved well, and like the DFM presents a sharp discontinuity at the shock layer boundary.
+
+
+% % % % % % %
+%  Remarks  %
+% % % % % % %
+\section{Remarks}
+Application of the MI-RLS to experimental data has demonstrated that this technique can offer advantages over the DFM. In particular, the resolution of features not accessible by the DFM, such as behind shadowed regions. The MI-RLS$_\text{s}$ is successfully able to account for noise in the data where the MI-RLS is highly sensitive to the quality of the data.
+
+The applications in this chapter also reveal a shortcoming of the current MI-RLS algorithm; in particular, its sensitivity to noise, meaning that quantitative calculations on experimental data should not rely solely on this technique, but should be complimented by methods that have been more widely tested in this field, and capable of utilising the full resolution of the experimental measurements.
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 

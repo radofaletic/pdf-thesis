@@ -1,0 +1,136 @@
+%%
+%% thesis.tex
+%%
+\documentclass[12pt,oneside]{book}
+%\usepackage[palatino,exam]{anuthesis}
+\usepackage[palatino]{anuthesis}
+\usepackage[pdftex]{graphicx}
+\usepackage{subfigure}
+\usepackage{float}
+\usepackage{thesis}
+\usepackage{makeidx}
+\usepackage{acmnew-xref}
+\usepackage[psamsfonts]{amssymb}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\renewcommand{\baselinestretch}{1.24}
+\parindent 0mm
+\parskip \baselinestretch\baselineskip
+\voffset -5.4mm
+\textheight 225mm
+\hoffset 1mm
+\textwidth 150mm
+
+% USER COMMANDS
+\newcommand{\eg}{eg.\ }
+\newcommand{\etc}{etc.\ }
+\newcommand{\ie}{ie.\ }
+\newcommand{\dee}{\operatorname{d}}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{definition}{Definition}[chapter]
+\graphicspath{{figures/}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Preamble
+\title{Tomographic reconstruction of shock layer flows}
+\author{Rado Faleti\v{c}}
+\date{\today}
+\pdfinfo
+    {
+      /Title (Tomographic reconstruction of shock layer flows)
+      /Creator (pdfLaTeX)
+      /Author (Rado Faletic)
+      /CreationDate (\today)
+      /ModDate (\today)
+      /Subject (PhD thesis)
+      /Keywords (tomography)
+    }
+
+\renewcommand{\thepage}{\roman{page}}
+
+\makeindex
+\index{transform!Abel|see{Abel transform}}
+\index{transform!Fourier|see{Fourier transform}}
+\index{transform!Radon|see{Radon transform}}
+\index{CAT|see{computer aided tomography}}
+\index{{nearest neighbour interpolation}|see{interpolation!nearest neighbour}}
+\index{{bilinear interpolation}|see{interpolation!bilinear}}
+\index{{natural neighbour interpolation}|see{interpolation!natural neighbour}}
+
+\begin{document}
+\DeclareGraphicsExtensions{.pdf}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Title page
+\pagestyle{empty}
+\thispagestyle{empty}
+\input titlepage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Here begin the preliminaries
+\input frontmatter
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Acknowledgements (optional!)
+\cleardoublepage
+\pagestyle{empty}
+\input acknowledgements
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Abstract
+\cleardoublepage
+\pagestyle{headings}
+\input abstract
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Table of contents
+\cleardoublepage
+\pagestyle{headings}
+\markboth{Contents}{Contents}
+{\parskip 0mm \tableofcontents}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Symbols
+\cleardoublepage
+\pagestyle{headings}
+\input symbols
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Here begins the main text
+\mainmatter
+
+%% Introduction
+\input introduction
+
+%% Chapters
+\input theory
+\input method
+\input phantoms3d
+\input experimental
+
+%% Conclusion
+\input conclusion
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Here begins the end matter
+
+\appendix
+\input computing
+
+\backmatter
+
+\nocite{greenberg,hutchinson_jamie,PNG,PNGext,WordenWare}
+\nocite{cartwright,geometry,hackbusch,helgason,hobson,hutchinson_john,oudin,scienceu,turbell,yamamuro,yourdon}
+\nocite{anderson,cha:cha,ha:feng:gouldin,zhang:fujiwara:komurasaki}
+\nocite{faletic_honours,morelli:dziewonski,sambridge:faletic}
+
+\bibliographystyle{acmnew-xref}
+\bibliography{computing,mathematics,physics,seismology}
+
+\printindex
+
+\end{document}
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "thesis"
+%%% End: 
